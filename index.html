@@ -98,7 +98,26 @@ button{font-family:inherit;color:inherit}
 #homeWrap{position:fixed;inset:0;z-index:18;display:none;background:#000}#homeWrap.on{display:block}
 body.winview #homeWrap{background:transparent}body.winview .hud,body.winview .bar,body.winview .zoom,body.winview .banner{display:none}
 #hMsg{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);text-align:center;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;font-size:20px;pointer-events:none;padding:0 80px}
-#hSub{display:block;font-size:13px;opacity:.9;margin-top:3px}
+#hSub{display:block;font-size:13px;opacity:.9;margin-top:3px}#hSub.bad{color:#ffb3a3;opacity:1}
+#icv{image-rendering:pixelated}
+body.winview #icv,body.winview .hchips,body.winview #hFit,body.winview .hact{display:none!important}
+body.homeon>.hud,body.homeon>.bar,body.homeon>.zoom,body.homeon>.banner{display:none}
+#homeWrap .hbar{z-index:3}
+.hchips{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 64px);display:flex;flex-direction:column;gap:5px;z-index:2;pointer-events:none}
+.hchips .chip{font-size:13px;align-self:flex-start}
+#hUndo{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 64px);z-index:2}
+#hFit{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:2;width:44px;height:44px;padding:0;font-size:20px}
+.hact{position:absolute;display:none;gap:5px;z-index:4;padding:5px;background:rgba(58,42,29,.85);border-radius:10px;white-space:nowrap}
+.hact.on{display:flex}.hact .btn{font-size:14px;padding:6px 9px;min-width:40px}
+.tabs.wrap{flex-wrap:wrap}.tabs.wrap .btn{flex:1 0 28%}
+.sw{display:flex;flex-direction:column;gap:2px;flex:none}.sw i{display:block;width:22px;height:8px;border:2px solid #4a3424;border-radius:3px}
+.cond{width:90px;height:10px;border:2px solid #4a3424;border-radius:4px;background:#f3e7c9;overflow:hidden}.cond i{display:block;height:100%;background:#7fd36a}
+.sheet .bad{color:#a2452c}
+.row .btn small{display:block;font-size:10px;color:#7a6346}
+#repWrap{position:fixed;inset:0;z-index:30;display:none;background:#000}#repWrap.on{display:block}
+#rMsg{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 16px);text-align:center;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;font-size:21px;pointer-events:none;padding:0 70px}
+#rSub{display:block;font-size:15px;opacity:.95;margin-top:6px;color:#ffe27a}
+#rClose{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;z-index:2}
 #hClose{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;z-index:2}
 #nres{max-height:76vh;overflow:auto}
 #nres img.icon{width:32px;height:32px}
@@ -161,8 +180,27 @@ body.habon .backdrop{z-index:40}body.habon .sheet{z-index:41}
 
 <div id="homeWrap">
   <canvas id="hcv"></canvas>
-  <div id="hMsg"><span>Home sweet home</span><span id="hSub">Tap the stove to cook, the shelf for your Collection</span></div>
-  <button class="btn sm" id="hClose">✕ Outside</button>
+  <canvas id="icv"></canvas>
+  <div id="hMsg"><span id="hTitle">Home sweet home</span><span id="hSub">Tap anything to use, move or turn it</span></div>
+  <div class="hchips"><span class="chip">🪙 <span id="iCoins">0</span></span><span class="chip">🪵 <span id="iWood">0</span></span><span class="chip">🪨 <span id="iStone">0</span></span></div>
+  <button class="btn sm" id="hClose">✕ Step back</button>
+  <button class="btn sm" id="hUndo">↶ Undo</button>
+  <button class="btn" id="hFit" title="Fit the whole house">⤢</button>
+  <div class="hact" id="hAct"></div>
+  <div class="bar hbar" id="hBar">
+    <button class="btn" id="hShop"><b>🛒</b>Shop</button>
+    <button class="btn" id="hStore"><b>📦</b>Storage</button>
+    <button class="btn" id="hExp"><b>🏗️</b>Expand</button>
+    <button class="btn" id="hOut"><b>🚪</b>Outside</button>
+  </div>
+  <div class="bar hbar" id="hPlace" style="display:none">
+    <button class="btn" id="pCancel"><b>✕</b>Cancel</button>
+    <button class="btn" id="pRot"><b>⟳</b>Turn</button>
+    <button class="btn primary" id="pOk"><b>✓</b>Place</button>
+  </div>
+  <div class="bar hbar" id="hXp" style="display:none">
+    <button class="btn" id="xDone"><b>✓</b>Done</button>
+  </div>
 </div>
 <div id="woodsWrap">
   <canvas id="wcv"></canvas>
@@ -184,6 +222,11 @@ body.habon .backdrop{z-index:40}body.habon .sheet{z-index:41}
   <button class="btn" id="pBag"></button>
 </div>
 
+<div id="repWrap">
+  <canvas id="rcv"></canvas>
+  <div id="rMsg"><span id="rText"></span><span id="rSub"></span></div>
+  <button class="btn sm" id="rClose">✕ Stop</button>
+</div>
 <div id="cookWrap">
   <canvas id="ccv"></canvas>
   <div id="cMsg"><span id="cText"></span><span id="cSub"></span></div>
@@ -377,6 +420,7 @@ function barrierCheck(){
 /* ---------- state ---------- */
 let state;
 function ensureBushes(st){
+  houseEnsure(st);
   st.hab = st.hab || [];
   for (const k of Object.keys(st.objs)) if (st.objs[k].t === 'kitchen'){ delete st.objs[k]; st.res.wood += 8; st.res.stone += 4; st.kitchenRefund = 1; } st.friends = st.friends || {}; st.cuttings = st.cuttings || 0; st.cutIds = st.cutIds || [];
   if (!st.trail){ for (const [i, j] of [[8, 9], [9, 9], [9, 8], [5, 9], [9, 7], [8, 8]]){ if (ground[i][j] === 'g' && !st.objs[i + ',' + j] && !(i === CART_TILE[0] && j === CART_TILE[1])){ st.objs[i + ',' + j] = { t:'trail' }; st.trail = 1; break; } } }
@@ -885,7 +929,7 @@ function sheet(html, binds = {}){
   s.querySelectorAll('[data-a]').forEach(b => { const f = binds[b.dataset.a]; if (f) b.onclick = () => f(b); });
   s.classList.add('open'); $('#backdrop').classList.add('open');
 }
-function closeSheet(){ $('.bar').classList.remove('up'); $('#sheet').classList.remove('open'); $('#backdrop').classList.remove('open'); }
+function closeSheet(){ $('.bar').classList.remove('up'); $('#sheet').classList.remove('open', 'bare'); $('#backdrop').classList.remove('open'); }
 $('#backdrop').onclick = closeSheet;
 
 function openBuild(){
@@ -967,6 +1011,7 @@ function openMore(){
     <div class="row"><span class="grow">Season<small>Real calendar, or force one to preview.</small></span><button class="btn sm" data-a="sea">${state.season || 'Auto'}</button></div>
     <div class="row"><span class="grow">Weather<small>Changes every game day, or force one.</small></span><button class="btn sm" data-a="wx">${state.wx || 'Auto'}</button></div>
     <div class="row"><span class="grow">Ice<small>Winter cold spells freeze the water.</small></span><button class="btn sm" data-a="ice">${state.ice == null ? 'Auto' : state.ice ? 'Frozen' : 'Thawed'}</button></div>
+    <div class="row"><span class="grow">Break the stove<small>Test the hands-on repair.</small></span><button class="btn sm" data-a="brk">Break</button></div>
     <div class="row"><span class="grow">Start over<small>Erases this save.</small></span><button class="btn sm" data-a="reset">Reset</button></div>
     <p><small>Little Acre prototype · ${CL.user ? 'saves to your account.' : 'saves in this browser only.'}</small></p>`,
     { acct: () => openAccount(false), mute: () => { state.mute = !state.mute; save(); openMore(); },
@@ -976,6 +1021,7 @@ function openMore(){
       sea: () => { const o = [null, ...SEASONS]; state.season = o[(o.indexOf(state.season || null) + 1) % o.length]; save(); hud(); openMore(); },
       wx: () => { const o = [null, ...Object.keys(WX)]; state.wx = o[(o.indexOf(state.wx || null) + 1) % o.length]; save(); hud(); openMore(); },
       ice: () => { state.ice = state.ice == null ? true : state.ice ? false : null; iceCheck(); save(); openMore(); },
+      brk: () => { testBreak(); closeSheet(); },
       reset: b => { if (b.dataset.sure){ localStorage.removeItem(SAVE); state = newGame(); if (CL.user) state._u = CL.user.id; save(); hud(); closeSheet(); centerCam(); welcome(); } else { b.dataset.sure = 1; b.textContent = 'Sure?'; } } });
 }
 function welcome(){
@@ -2513,105 +2559,672 @@ function walkEnd(){
   if (vDone(i) && t !== 'icefish' && t !== 'heron'){ toast('Come back next game day.'); return; }
   encounter(i);
 }
-/* =================== HOME (inside the cottage) =================== */
+/* =================== HOME (inside the cottage): isometric, furnishable, expandable ===================
+   One grid of rooms. Every item sits on exactly one surface: floor, rug, wall or tabletop (styles repaint a room).
+   Wall items go on the two back walls only, so nothing ever blocks the view. Front and in-between walls are low. */
 const hc = $('#hcv'), hx = hc.getContext('2d'), HM = { on:false };
-function startHome(){ HM.on = true; closeSheet(); $('#homeWrap').classList.add('on'); }
-function stopHome(){ if (HM.view) stopWindow(); HM.on = false; $('#homeWrap').classList.remove('on'); closeSheet(); }
-$('#hClose').onclick = e => { e.stopPropagation(); if (HM.view) stopWindow(); else stopHome(); };
-$('#hClose').onpointerdown = e => e.stopPropagation();
-function homeZones(){
-  const W = bw, H = bh, fy = Math.floor(H * .52);
-  return [
-    { id:'shelf',   x:W * .05, y:H * .08, w:W * .30, h:H * .26 },
-    { id:'window',  x:W * .62, y:H * .10, w:W * .30, h:H * .20 },
-    { id:'kitchen', x:W * .36, y:fy - H * .17, w:W * .62, h:H * .22 },
-    { id:'bed',     x:W * .04, y:fy + H * .06, w:W * .38, h:H * .17 },
-    { id:'table',   x:W * .50, y:fy + H * .09, w:W * .46, h:H * .17 }
-  ];
+const ic = $('#icv'), ig = ic.getContext('2d');
+const HT = 16, HV = 8, WALLH = 46, LOWH = 7;          // half tile width/height in px, wall heights
+const HMIN = () => state.fast ? 15e3 : 60e3;          // one "build minute"
+const SURF_ICON = { floor:'🟫', wall:'🖼️', top:'☕', rug:'🟪', style:'🎨' };
+const SURF_NAME = { floor:'Floor item', wall:'Goes on a back wall', top:'Goes on a table or shelf', rug:'Rug: goes under furniture', style:'Repaints a whole room' };
+
+/* ---------- catalog: one list every system reads ----------
+   floor/top parts: [x, y, z, w, d, h, colour#] in footprint tiles (rot 0 faces the front-left, back edge at y=0)
+   wall parts: [u0, z0, u1, z1, colour#, depth] along the wall
+   use: what tapping it does, how much it wears per use, and the hands-on repair steps */
+const OVEN_FIX = ['open', 'tap', 'points', 'sweep', 'close'];
+const HI = [
+  { id:'stove', name:'Wood stove', cat:'Furniture', surf:'floor', w:1, d:1, c:['#3b3b42', '#55555e', '#ffb347', '#8d8f93'], price:40,
+    parts:[[.06, .08, 0, .88, .86, 22, 0], [.04, .06, 22, .92, .9, 2, 1], [.2, .93, 4, .6, .04, 12, 3], [.3, .94, 7, .4, .03, 6, 2], [.62, .2, 24, .22, .22, 18, 0]],
+    use:{ k:'cook', label:'Cook', wear:14, steps:OVEN_FIX, part:'heating element', door:'oven door' }, desc:'Cook dishes from your recipes.' },
+  { id:'counter', name:'Kitchen counter', cat:'Furniture', surf:'floor', w:2, d:1, top:22, c:['#c9a56a', '#efe6d2', '#a57d49'], craft:{ wood:6, stone:2 },
+    parts:[[.04, .1, 0, 1.92, .84, 20, 0], [0, .06, 20, 2, .92, 2, 1], [.12, .93, 4, .8, .03, 12, 2], [1.08, .93, 4, .8, .03, 12, 2]], desc:'Holds two tabletop items.' },
+  { id:'fridge', name:'Icebox', cat:'Furniture', surf:'floor', w:1, d:1, c:['#dfe8ec', '#b8c7cf', '#8d8f93'], price:45,
+    parts:[[.1, .12, 0, .8, .78, 40, 0], [.12, .9, 22, .76, .02, 1, 1], [.74, .9, 26, .06, .03, 8, 2], [.74, .9, 10, .06, .03, 8, 2]],
+    use:{ k:'chill', label:'Open', wear:8, steps:['open', 'tap', 'points', 'sweep', 'close'], part:'door seal', door:'icebox door' }, desc:'Keeps drinks cold. Needs a fix now and then.' },
+  { id:'bookcase', name:'Bookcase', cat:'Furniture', surf:'floor', w:1, d:1, c:['#6b4a2b', '#c9543a', '#4a78b0', '#6fa05a', '#d9a21b'], craft:{ wood:6 },
+    parts:[[.05, .05, 0, .9, .5, 42, 0], [.12, .56, 6, .2, .02, 10, 1], [.36, .56, 6, .18, .02, 9, 2], [.58, .56, 6, .26, .02, 10, 3], [.14, .56, 22, .28, .02, 10, 4], [.48, .56, 22, .34, .02, 9, 1]],
+    use:{ k:'book', label:'Collection', wear:4, steps:['tap', 'points', 'sweep'], part:'wobbly shelf' }, desc:'Your card Collection lives here.' },
+  { id:'bed', name:'Quilted bed', cat:'Furniture', surf:'floor', w:1, d:2, c:['#5a3d24', '#efe6d2', '#4a78b0', '#fffaf0', '#c9543a'], price:30, build:10,
+    parts:[[.05, 0, 0, .9, .12, 26, 0], [.06, .1, 0, .88, 1.84, 9, 0], [.08, .12, 9, .84, 1.8, 4, 1], [.12, .2, 13, .76, .34, 3, 3], [.08, .62, 13, .84, 1.3, 2, 2], [.08, .9, 15, .84, .06, 1, 4], [.05, 1.88, 0, .9, .12, 14, 0]],
+    use:{ k:'sleep', label:'Nap', wear:6, steps:['tap', 'points', 'sweep'], part:'squeaky slat' }, desc:'A nap passes the time. Made to order.' },
+  { id:'table', name:'Side table', cat:'Furniture', surf:'floor', w:1, d:1, top:18, c:['#a7794a', '#8c5f36'], craft:{ wood:3 },
+    parts:[[.18, .18, 0, .1, .1, 16, 1], [.72, .18, 0, .1, .1, 16, 1], [.18, .72, 0, .1, .1, 16, 1], [.72, .72, 0, .1, .1, 16, 1], [.12, .12, 16, .76, .76, 2, 0]], desc:'Holds one tabletop item.' },
+  { id:'longtable', name:'Long table', cat:'Furniture', surf:'floor', w:2, d:1, top:18, c:['#a7794a', '#8c5f36'], craft:{ wood:6 },
+    parts:[[.14, .16, 0, .1, .1, 16, 1], [1.76, .16, 0, .1, .1, 16, 1], [.14, .74, 0, .1, .1, 16, 1], [1.76, .74, 0, .1, .1, 16, 1], [.08, .1, 16, 1.84, .8, 2, 0]], desc:'Holds two tabletop items.' },
+  { id:'chair', name:'Ladderback chair', cat:'Furniture', surf:'floor', w:1, d:1, c:['#8c5f36', '#c9543a'], craft:{ wood:2 },
+    parts:[[.26, .26, 0, .08, .08, 10, 0], [.66, .26, 0, .08, .08, 10, 0], [.26, .66, 0, .08, .08, 10, 0], [.66, .66, 0, .08, .08, 10, 0], [.22, .22, 10, .56, .56, 2, 0], [.26, .26, 12, .48, .48, 1, 1], [.22, .2, 12, .56, .06, 14, 0]], desc:'A seat. Turn it to face the table.' },
+  { id:'armchair', name:'Armchair', cat:'Furniture', surf:'floor', w:1, d:1, c:['#6f8f5a', '#8fb07a'], price:35,
+    parts:[[.1, .12, 0, .8, .76, 9, 0], [.1, .1, 9, .8, .2, 14, 0], [.1, .3, 9, .14, .56, 6, 0], [.76, .3, 9, .14, .56, 6, 0], [.24, .3, 9, .52, .56, 3, 1]], desc:'Deep and cozy.' },
+  { id:'sofa', name:'Sofa', cat:'Furniture', surf:'floor', w:2, d:1, c:['#4a78b0', '#6d97c9'], price:60, build:15,
+    parts:[[.08, .14, 0, 1.84, .74, 9, 0], [.08, .1, 9, 1.84, .22, 14, 0], [.08, .32, 9, .16, .56, 6, 0], [1.76, .32, 9, .16, .56, 6, 0], [.24, .32, 9, .74, .56, 3, 1], [1.02, .32, 9, .74, .56, 3, 1]], desc:'Seats two. Made to order.' },
+  { id:'dresser', name:'Dresser', cat:'Furniture', surf:'floor', w:2, d:1, top:24, c:['#8c5f36', '#a7794a', '#d9a21b'], craft:{ wood:8 },
+    parts:[[.06, .12, 0, 1.88, .78, 22, 0], [.04, .1, 22, 1.92, .82, 2, 1], [.2, .91, 4, .7, .02, 6, 1], [1.1, .91, 4, .7, .02, 6, 1], [.2, .91, 13, .7, .02, 6, 1], [1.1, .91, 13, .7, .02, 6, 1]], desc:'Holds two tabletop items.' },
+  { id:'floorlamp', name:'Floor lamp', cat:'Furniture', surf:'floor', w:1, d:1, c:['#3a2a1d', '#f2d38a'], price:18,
+    parts:[[.38, .38, 0, .24, .24, 2, 0], [.47, .47, 2, .06, .06, 30, 0], [.3, .3, 30, .4, .4, 10, 1]],
+    use:{ k:'light', label:'Switch', wear:3, steps:['tap', 'points'], part:'bulb' }, glow:true, desc:'Lights the room after dark.' },
+  { id:'bigplant', name:'Fiddle fig', cat:'Furniture', surf:'floor', w:1, d:1, c:['#c9743a', '#3f7a33', '#5aa047'], price:15,
+    parts:[[.28, .28, 0, .44, .44, 10, 0], [.22, .22, 10, .56, .56, 12, 1], [.3, .3, 22, .4, .4, 10, 2], [.36, .36, 32, .28, .28, 6, 1]], desc:'A leafy corner.' },
+  { id:'crate', name:'Storage crate', cat:'Furniture', surf:'floor', w:1, d:1, top:14, c:['#b98f58', '#8c6a3c'], craft:{ wood:2 },
+    parts:[[.12, .12, 0, .76, .76, 12, 0], [.12, .12, 12, .76, .76, 2, 1]], desc:'Rustic. Holds one tabletop item.' },
+  // rugs
+  { id:'ruground', name:'Braided rug', cat:'Rugs', surf:'rug', w:2, d:2, c:['#b5524a', '#e8c24a'], price:20, rug:'round', desc:'Sits under furniture.' },
+  { id:'rugrunner', name:'Runner rug', cat:'Rugs', surf:'rug', w:1, d:3, c:['#4a78b0', '#e6e0cf'], price:16, rug:'stripe', desc:'Long and narrow.' },
+  { id:'rugsquare', name:'Patchwork rug', cat:'Rugs', surf:'rug', w:3, d:3, c:['#6fa05a', '#d9a21b'], price:30, rug:'check', desc:'Big and bright.' },
+  // wall items
+  { id:'window', name:'Kitchen window', cat:'Wall', surf:'wall', w:1, c:['#7f9a7a', '#9fc6e0'], price:25, wz:[18, 40],
+    parts:[[.08, 18, .92, 40, 0, .06], [.14, 20, .86, 38, 1, .07], [.48, 20, .52, 38, 0, .08], [.04, 16, .96, 18, 0, .14]],
+    use:{ k:'window', label:'Look out' }, desc:'Tap it to sit and watch your acre.' },
+  { id:'artsmall', name:'Little painting', cat:'Wall', surf:'wall', w:1, c:['#8c5f36', '#7fc0e4', '#5aa047'], price:12,
+    parts:[[.2, 22, .8, 36, 0, .05], [.26, 24, .74, 34, 1, .06], [.26, 24, .74, 28, 2, .07]], desc:'Rolling hills.' },
+  { id:'artwide', name:'Landscape print', cat:'Wall', surf:'wall', w:2, c:['#3a2a1d', '#f2b394', '#c07fa0', '#4f8a4f'], price:28,
+    parts:[[.15, 20, 1.85, 38, 0, .05], [.22, 22, 1.78, 36, 1, .06], [.22, 29, 1.78, 36, 2, .07], [.22, 22, 1.78, 27, 3, .07]], desc:'A sunset over the valley.' },
+  { id:'clock', name:'Wall clock', cat:'Wall', surf:'wall', w:1, c:['#5a3d24', '#f6efd9', '#d8402f'], price:14, clock:true,
+    parts:[[.3, 26, .7, 38, 0, .05], [.34, 27, .66, 37, 1, .06]], desc:'Keeps game time.' },
+  { id:'wallshelf', name:'Wall shelf', cat:'Wall', surf:'wall', w:2, top:28, c:['#8c5f36'], craft:{ wood:3 },
+    parts:[[.06, 26, 1.94, 28, 0, .34], [.2, 22, .28, 26, 0, .1], [1.72, 22, 1.8, 26, 0, .1]], desc:'Holds two tabletop items.' },
+  // tabletop items
+  { id:'mug', name:'Coffee mug', cat:'Tabletop', surf:'top', c:['#e9e1d2', '#7f9a7a'], price:4, s:.5, parts:[[.3, .3, 0, .4, .4, 7, 0], [.3, .3, 3, .4, .4, 1, 1]], desc:'Steaming.' },
+  { id:'vase', name:'Flower vase', cat:'Tabletop', surf:'top', c:['#4a78b0', '#4f9442', '#f2a2c0'], price:8, s:.6, parts:[[.35, .35, 0, .3, .3, 8, 0], [.45, .45, 8, .1, .1, 4, 1], [.3, .3, 12, .4, .4, 4, 2]], desc:'A few wildflowers.' },
+  { id:'tlamp', name:'Table lamp', cat:'Tabletop', surf:'top', c:['#3a2a1d', '#f2d38a'], price:12, s:.7, glow:true, parts:[[.4, .4, 0, .2, .2, 2, 0], [.47, .47, 2, .06, .06, 8, 0], [.3, .3, 10, .4, .4, 7, 1]], desc:'A warm glow after dark.' },
+  { id:'books', name:'Stack of books', cat:'Tabletop', surf:'top', c:['#c9543a', '#4a78b0', '#d9a21b'], price:6, s:.6, parts:[[.2, .25, 0, .6, .5, 3, 0], [.24, .28, 3, .52, .44, 3, 1], [.2, .25, 6, .58, .48, 3, 2]], desc:'Well thumbed.' },
+  { id:'pottedherb', name:'Herb pot', cat:'Tabletop', surf:'top', c:['#c9743a', '#5aa047'], craft:{ seeds:1 }, s:.6, parts:[[.3, .3, 0, .4, .4, 6, 0], [.26, .26, 6, .48, .48, 6, 1]], desc:'Grows basil.' },
+  { id:'candle', name:'Candle', cat:'Tabletop', surf:'top', c:['#f6efd9', '#ffb347'], price:3, s:.5, glow:true, parts:[[.4, .4, 0, .2, .2, 8, 0], [.47, .47, 8, .06, .06, 3, 1]], desc:'Flickers.' },
+  { id:'fruitbowl', name:'Fruit bowl', cat:'Tabletop', surf:'top', c:['#a7794a', '#d8402f', '#e8c24a'], price:7, s:.7, parts:[[.2, .2, 0, .6, .6, 3, 0], [.28, .3, 3, .2, .2, 3, 1], [.5, .34, 3, .2, .2, 3, 2], [.38, .52, 3, .2, .2, 3, 1]], desc:'Fresh from the cart.' },
+  { id:'radio', name:'Radio', cat:'Tabletop', surf:'top', c:['#8a5a34', '#e8c24a'], price:16, s:.7, parts:[[.15, .3, 0, .7, .4, 9, 0], [.25, .7, 2, .3, .02, 5, 1]], desc:'Plays old tunes.' },
+  // styles
+  { id:'wall-cream', name:'Cream plaster', cat:'Styles', surf:'style', kind:'wall', c:['#e9dcbc'], price:0, desc:'The original walls.' },
+  { id:'wall-sage', name:'Sage paint', cat:'Styles', surf:'style', kind:'wall', c:['#b9c9a4'], price:15, desc:'Calm green walls.' },
+  { id:'wall-rose', name:'Rose stripes', cat:'Styles', surf:'style', kind:'wall', c:['#e7b9b1', '#f3d2cb'], stripe:true, price:20, desc:'Striped wallpaper.' },
+  { id:'wall-sky', name:'Sky blue', cat:'Styles', surf:'style', kind:'wall', c:['#b7cfe0'], price:15, desc:'Bright and airy.' },
+  { id:'wall-panel', name:'Wood paneling', cat:'Styles', surf:'style', kind:'wall', c:['#a77d50', '#946a3f'], stripe:true, craft:{ wood:10 }, desc:'Cabin feel.' },
+  { id:'floor-oak', name:'Oak boards', cat:'Styles', surf:'style', kind:'floor', c:['#b98a56', '#a57745'], price:0, desc:'The original floor.' },
+  { id:'floor-check', name:'Checker tile', cat:'Styles', surf:'style', kind:'floor', c:['#e8e0cc', '#7f9a7a'], check:true, price:20, desc:'Farmhouse kitchen tile.' },
+  { id:'floor-stone', name:'Flagstone', cat:'Styles', surf:'style', kind:'floor', c:['#a9a49a', '#958f84'], craft:{ stone:10 }, desc:'Cool stone underfoot.' },
+  { id:'floor-dark', name:'Walnut boards', cat:'Styles', surf:'style', kind:'floor', c:['#6e4a30', '#5e3f28'], price:25, desc:'Dark and rich.' },
+  // garden items: same catalog, placed outside once yard decorating lands
+  { id:'bench', name:'Garden bench', cat:'Garden', surf:'floor', w:2, d:1, outdoor:true, c:['#8c5f36'], price:30, parts:[], desc:'For the yard.' },
+  { id:'birdbath', name:'Birdbath', cat:'Garden', surf:'floor', w:1, d:1, outdoor:true, c:['#a9a49a'], price:25, parts:[], desc:'For the yard.' },
+  { id:'lantern', name:'Path lantern', cat:'Garden', surf:'floor', w:1, d:1, outdoor:true, c:['#3a2a1d'], price:12, parts:[], desc:'For the yard.' },
+  { id:'hedge', name:'Box hedge', cat:'Garden', surf:'floor', w:1, d:1, outdoor:true, c:['#3f7a33'], craft:{ seeds:2 }, parts:[], desc:'For the yard.' }
+];
+const HD = {}; HI.forEach(d => { d.effect = d.effect || null; d.unlock = d.unlock || null; d.w = d.w || 1; d.d = d.d || 1; HD[d.id] = d; });
+const HCATS = ['Furniture', 'Wall', 'Tabletop', 'Rugs', 'Styles', 'Garden'];
+
+/* ---------- save data ---------- */
+function houseDefault(){
+  const H = { v:1, rooms:[{ x:0, y:0, w:5, d:5, wall:'wall-cream', floor:'floor-oak' }], door:{ x:3, y:4 }, links:[], items:[], inv:{}, styles:{ 'wall-cream':1, 'floor-oak':1 }, orders:[], builds:[], uid:1, handy:0 };
+  const add = o => { o.u = H.uid++; H.items.push(o); return o; };
+  add({ id:'stove', x:1, y:0, r:0, cond:100 });
+  const ctr = add({ id:'counter', x:2, y:0, r:0 });
+  add({ id:'fridge', x:4, y:0, r:0, cond:100 });
+  add({ id:'bookcase', x:0, y:1, r:3, cond:100 });
+  add({ id:'ruground', x:2, y:2, r:0 });
+  const tb = add({ id:'table', x:3, y:2, r:0 });
+  add({ id:'chair', x:2, y:2, r:3 });
+  add({ id:'bed', x:0, y:3, r:0, cond:100 });
+  add({ id:'floorlamp', x:0, y:2, r:0, cond:100, on:1 });
+  add({ id:'bigplant', x:0, y:0, r:0 });
+  add({ id:'window', side:'N', x:2, y:0 });
+  add({ id:'artsmall', side:'W', x:0, y:4 });
+  add({ id:'clock', side:'W', x:0, y:3 });
+  add({ id:'mug', p:ctr.u, k:1 }); add({ id:'vase', p:tb.u, k:0 });
+  return H;
 }
-hc.addEventListener('pointerup', e => {
-  if (HM.view){ const M = mugRect(), px = e.clientX / PIX, py = e.clientY / PIX; if (px >= M.x - 4 && px <= M.x + M.w + 8 && py >= M.y - 12 && py <= M.y + M.h + 4) sip(); return; }
-  const px = e.clientX / PIX, py = e.clientY / PIX, z = homeZones().find(z => px >= z.x && px <= z.x + z.w && py >= z.y && py <= z.y + z.h); if (!z) return;
-  if (z.id === 'kitchen') openKitchen();
-  else if (z.id === 'shelf') openBook();
-  else if (z.id === 'window') startWindow();
-  else if (z.id === 'bed') toast('A cozy bed. Zzz… 😴');
-  else if (z.id === 'table') toast('A table for two. Friends can visit one day. 🍽️');
-});
-function homeDraw(t){
-  const g = hx, W = bw, H = bh, td = tod(), night = isNight(), fy = Math.floor(H * .52), P = (f, h) => Math.floor(W * f), Q = f => Math.floor(H * f);
-  // back wall
-  g.fillStyle = '#e6d3a6'; g.fillRect(0, 0, W, fy);
-  for (let x = 0; x < W; x += 14){ g.fillStyle = '#dcc795'; g.fillRect(x, 0, 1, fy); }
-  g.fillStyle = '#6b4a2b'; g.fillRect(0, 0, W, 8); g.fillStyle = '#8c5f36'; g.fillRect(0, 8, W, 2);
-  const wy = Math.floor(fy * .74); g.fillStyle = '#b98f58'; g.fillRect(0, wy, W, fy - wy); g.fillStyle = '#8c6a3c'; g.fillRect(0, wy, W, 2);
-  for (let x = 6; x < W; x += 16){ g.fillStyle = '#a57d49'; g.fillRect(x, wy + 2, 1, fy - wy - 2); }
-  // floor
-  g.fillStyle = '#a8794a'; g.fillRect(0, fy, W, H - fy);
-  for (let y = fy + 12; y < H; y += 14){ g.fillStyle = '#946a3f'; g.fillRect(0, y, W, 1); for (let x = ((y / 14) % 2) * 20; x < W; x += 40){ g.fillRect(x, y - 12, 1, 12); } }
-  g.fillStyle = '#5e4125'; g.fillRect(0, fy, W, 3);
-  // window with the real sky
-  const wx0 = P(.62), wy0 = Q(.10), ww = P(.30), wh = Q(.20), [s1, s2] = SKY[td];
-  g.fillStyle = '#6b4a2b'; g.fillRect(wx0 - 3, wy0 - 3, ww + 6, wh + 6); g.fillStyle = s1; g.fillRect(wx0, wy0, ww, Math.floor(wh / 2)); g.fillStyle = s2; g.fillRect(wx0, wy0 + Math.floor(wh / 2), ww, Math.ceil(wh / 2));
-  if (night){ for (let k = 0; k < 10; k++){ g.fillStyle = '#d8deff'; g.fillRect(wx0 + 2 + Math.floor(hash(k, 31) * (ww - 4)), wy0 + 2 + Math.floor(hash(k, 32) * wh * .55), 1, 1); } circ(g, wx0 + ww - 10, wy0 + 9, 4, '#f3efd0'); }
-  else if (td === 'day') circ(g, wx0 + ww - 10, wy0 + 9, 4, '#fff0a0');
-  else if (td === 'morning') circ(g, wx0 + 9, wy0 + wh - 7, 4, '#ffe0a0'); else circ(g, wx0 + ww - 9, wy0 + wh - 8, 4, '#ffd08a');
-  for (let x = 0; x < ww; x++){ const hh = 5 + Math.round(3 * Math.sin(x * .25) + 2 * Math.sin(x * .09)); g.fillStyle = night ? '#16241f' : { summer:'#4f8a4f', spring:'#5a9a52', fall:'#a07a3a', winter:'#dfe6ec' }[season()]; g.fillRect(wx0 + x, wy0 + wh - hh, 1, hh); }
-  g.save(); g.beginPath(); g.rect(wx0, wy0, ww, wh); g.clip(); wxFX(g, wx0, wy0, ww, wh, t); g.restore();
-  g.fillStyle = '#6b4a2b'; g.fillRect(wx0 + Math.floor(ww / 2) - 1, wy0, 2, wh); g.fillRect(wx0, wy0 + Math.floor(wh / 2) - 1, ww, 2);
-  g.fillStyle = '#8c5f36'; g.fillRect(wx0 - 5, wy0 + wh + 2, ww + 10, 4);
-  for (let k = 0; k < Math.min(3, state.pots || 0); k++){ const x = wx0 + 6 + k * 10; g.fillStyle = '#c9743a'; g.fillRect(x, wy0 + wh - 3, 6, 5); g.fillStyle = '#4f9442'; g.fillRect(x + 2, wy0 + wh - 7, 2, 4); circ(g, x + 3, wy0 + wh - 8, 2, ['#f2a2c0', '#f6e27a', '#b9a2f2'][k]); }
-  // bookshelf
-  const sx0 = P(.05), sy0 = Q(.08), sw = P(.30), sh = Q(.26);
-  g.fillStyle = '#5a3d24'; g.fillRect(sx0 - 2, sy0 - 2, sw + 4, sh + 4); g.fillStyle = '#3d2a18'; g.fillRect(sx0, sy0, sw, sh);
-  const rows = 3, rh = Math.floor(sh / rows), cols = ['#c9543a', '#4a78b0', '#6fa05a', '#d9a21b', '#8a6ab8', '#e6e0cf', '#3a8f8f'];
-  for (let r = 0; r < rows; r++){ const by = sy0 + (r + 1) * rh; let x = sx0 + 2, k = 0;
-    while (x < sx0 + sw - 5){ const bwid = 3 + Math.floor(hash(r, k, 41) * 3), bh2 = rh - 5 - Math.floor(hash(r, k, 42) * 5); g.fillStyle = cols[Math.floor(hash(r, k, 43) * cols.length)]; g.fillRect(x, by - 2 - bh2, bwid, bh2); x += bwid + 1; k++; }
-    g.fillStyle = '#7d5634'; g.fillRect(sx0, by - 2, sw, 2); }
-  const got = Object.keys(state.seen).length; if (Math.floor(t / 500) % 3) { g.fillStyle = '#ffe27a'; g.fillRect(sx0 + sw - 6, sy0 + 3, 1, 3); g.fillRect(sx0 + sw - 7, sy0 + 4, 3, 1); }
-  // wall clock shows the game day: one full turn = one real hour
-  const ccx = P(.16), ccy = fy - Q(.075), m = new Date().getMinutes() + new Date().getSeconds() / 60, ang = m / 60 * Math.PI * 2 - Math.PI / 2;
-  circ(g, ccx, ccy, 9, '#5a3d24'); circ(g, ccx, ccy, 7, '#f6efd9'); g.fillStyle = '#3a2a1d'; for (let k = 0; k < 12; k++){ const a2 = k / 12 * Math.PI * 2; g.fillRect(Math.round(ccx + Math.cos(a2) * 6), Math.round(ccy + Math.sin(a2) * 6), 1, 1); }
-  line(g, ccx, ccy, Math.round(ccx + Math.cos(ang) * 5), Math.round(ccy + Math.sin(ang) * 5), '#d8402f'); g.fillStyle = '#3a2a1d'; g.fillRect(ccx, ccy, 1, 1);
-  // kitchen run: counter, stove, hood, sink
-  const ky = fy - Q(.12), kh = Q(.15);
-  g.fillStyle = '#c9a56a'; g.fillRect(P(.34), ky + 4, P(.64), kh); g.fillStyle = '#e8e1d0'; g.fillRect(P(.33), ky, P(.66), 5); g.fillStyle = '#b8935a'; g.fillRect(P(.34), ky + 4, P(.64), 1);
-  for (let k = 0; k < 3; k++){ const dx = P(.60 + k * .13); g.fillStyle = '#b08850'; g.fillRect(dx, ky + 9, P(.11), kh - 10); g.fillStyle = '#7d5634'; g.fillRect(dx + P(.05), ky + 11, 2, 3); }
-  const stx = P(.36), stw = P(.22);
-  g.fillStyle = '#2b2b30'; g.fillRect(stx, ky - 1, stw, kh + 5); g.fillStyle = '#4a4a52'; g.fillRect(stx, ky - 1, stw, 3); g.fillStyle = '#1b1b20'; g.fillRect(stx + 3, ky + 8, stw - 6, kh - 8); g.fillStyle = '#8d8f93'; g.fillRect(stx + 5, ky + 9, stw - 10, 1);
-  circ(g, stx + Math.floor(stw / 2), ky - 4, 5, '#6a6a72'); g.fillStyle = '#8a8a92'; g.fillRect(stx + Math.floor(stw / 2) - 5, ky - 6, 10, 2); g.fillStyle = '#c9743a'; g.fillRect(stx + Math.floor(stw / 2) - 4, ky - 6, 8, 1);
-  for (let p = 0; p < 3; p++){ const kk = ((t / 60 + p * 7) % 22); g.fillStyle = `rgba(240,240,245,${(1 - kk / 22) * .8})`; g.fillRect(stx + Math.floor(stw / 2) - 2 + Math.round(Math.sin(kk / 3 + p) * 2), ky - 10 - kk, 2, 2); }
-  g.fillStyle = (Math.floor(t / 130)) % 2 ? '#ffb347' : '#ff7a2e'; g.fillRect(stx + 4, ky + 1, 2, 2); g.fillRect(stx + stw - 7, ky + 1, 2, 2);
-  g.fillStyle = '#7d7f84'; g.fillRect(stx + 2, ky - Q(.1), stw - 4, Q(.04)); g.fillStyle = '#5f6165'; g.fillRect(stx + 6, ky - Q(.06), stw - 12, Q(.06));
-  g.fillStyle = '#8c6a3c'; g.fillRect(P(.36), ky - Q(.14), 1, Q(.03)); circ(g, P(.36), ky - Q(.11), 4, '#4a4a50'); g.fillStyle = '#8c6a3c'; g.fillRect(P(.48), ky - Q(.14), 1, Q(.03)); circ(g, P(.48), ky - Q(.11), 3, '#6a6a72');
-  g.fillStyle = '#9fb7c9'; g.fillRect(P(.76), ky - 1, P(.14), 3); g.fillStyle = '#6f8ea3'; g.fillRect(P(.78), ky, P(.1), 2); g.fillStyle = '#8d8f93'; g.fillRect(P(.83), ky - 5, 2, 5);
-  // rug, bed, table
-  nEll(g, P(.62), fy + Q(.19), P(.28), Q(.065), '#8e3d37'); nEll(g, P(.62), fy + Q(.19), P(.25), Q(.055), '#b5524a'); nRing(g, P(.62), fy + Q(.19), P(.2), Q(.04), '#e8c24a', 50, 1);
-  homeBed(g, P(.05), fy + Q(.08), P(.36), Q(.15), t);
-  const tx = P(.72), ty = fy + Q(.12);
-  g.fillStyle = '#6b4a2b'; g.fillRect(tx - 14, ty + 5, 3, Q(.1)); g.fillRect(tx + 11, ty + 5, 3, Q(.1)); nEll(g, tx, ty + 4, 22, 8, '#5a3d24'); nEll(g, tx, ty + 2, 22, 8, '#a7794a'); nEll(g, tx, ty + 2, 19, 6, '#b98f58');
-  circ(g, tx - 6, ty - 1, 3, '#f6efd9'); circ(g, tx + 7, ty + 1, 3, '#f6efd9'); g.fillStyle = '#d8402f'; g.fillRect(tx - 1, ty - 4, 3, 4); g.fillStyle = '#4f9442'; g.fillRect(tx, ty - 7, 1, 3);
-  for (const sxx of [tx - 30, tx + 28]){ g.fillStyle = '#6b4a2b'; g.fillRect(sxx - 4, ty + 6, 8, 3); g.fillRect(sxx - 3, ty + 9, 2, 8); g.fillRect(sxx + 1, ty + 9, 2, 8); }
-  // warm interior light after dark
-  if (td === 'evening' || td === 'night' || td === 'dusk'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = td === 'night' ? '#b4a592' : td === 'evening' ? '#cfc0a8' : '#e8d8bf'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+/* run on every load: create the house for old saves, then drop anything that no longer fits (refunded, never deleted) */
+function houseEnsure(st){
+  if (!st.house){ st.house = houseDefault(); st.houseTip = 0; }
+  const H = st.house, keep = [], gone = [];
+  H.inv = H.inv || {}; H.orders = H.orders || []; H.builds = H.builds || []; H.links = H.links || []; H.styles = H.styles || {};
+  const prev = HS.H; HS.H = H;
+  for (const it of H.items.slice().sort((a, b) => (a.p ? 1 : 0) - (b.p ? 1 : 0))){
+    const d = HD[it.id]; if (!d){ gone.push(it); continue; }
+    HS.H = Object.assign({}, H, { items:keep });
+    const why = d.surf === 'top' ? fitTop(d, keep.find(o => o.u === it.p), it.k, it.u) : fitAt(d, it.x, it.y, it.r || 0, it.side, it.u);
+    if (why){ gone.push(it); H.inv[it.id] = (H.inv[it.id] || 0) + 1; } else keep.push(it);
+  }
+  H.items = keep; HS.H = prev;
+  const back = gone.filter(it => HD[it.id]).length; if (back) st.houseRefund = (st.houseRefund || 0) + back;
+  return st;
 }
 
-/* a little side-on bed: tall headboard, plump pillow, patchwork quilt folded back */
-function homeBed(g, bx, by, bw2, bhh, t){
-  const R = Math.round, top = by + R(bhh * .35), mh = R(bhh * .22), legY = by + bhh;
-  nEll(g, R(bx + bw2 / 2), legY, R(bw2 * .55), 3, 'rgba(40,25,15,.25)');
-  g.fillStyle = '#5a3d24'; g.fillRect(bx, by - R(bhh * .25), 6, bhh + R(bhh * .25)); circ(g, bx + 3, by - R(bhh * .25), 3, '#6b4a2b');                      // headboard post
-  g.fillStyle = '#7d5634'; g.fillRect(bx + 2, by - R(bhh * .15), 4, R(bhh * .55)); g.fillStyle = '#8c5f36'; g.fillRect(bx + 3, by - R(bhh * .12), 1, R(bhh * .45));
-  g.fillStyle = '#5a3d24'; g.fillRect(bx + bw2 - 5, top - 3, 5, legY - top + 3); circ(g, bx + bw2 - 3, top - 3, 2, '#6b4a2b');                         // footboard
-  g.fillStyle = '#6b4a2b'; g.fillRect(bx + 6, top + mh, bw2 - 11, 4); g.fillStyle = '#4a3424'; g.fillRect(bx + 8, top + mh + 4, 3, legY - top - mh - 4); g.fillRect(bx + bw2 - 14, top + mh + 4, 3, legY - top - mh - 4);
-  g.fillStyle = '#efe6d2'; g.fillRect(bx + 6, top, bw2 - 11, mh); g.fillStyle = '#d9cfb8'; g.fillRect(bx + 6, top + mh - 2, bw2 - 11, 2);                  // mattress + sheet
-  const pw = R(bw2 * .26); nEll(g, bx + 7 + R(pw / 2), top - 1, R(pw / 2), 4, '#d9d2c2'); nEll(g, bx + 6 + R(pw / 2), top - 2, R(pw / 2) - 1, 3, '#fffaf0'); g.fillStyle = '#e8dcc0'; g.fillRect(bx + 6 + R(pw * .4), top - 2, 1, 3);   // pillow
-  const qx = bx + 6 + pw + 2, qw = bw2 - 11 - pw - 2, qh = mh + R(bhh * .22), cols = ['#4a78b0', '#c9543a', '#e8c24a', '#6fa05a'];
-  g.fillStyle = '#f6efd9'; g.fillRect(qx - 2, top - 2, 4, mh + 2);                                                                                  // sheet folded over the quilt
-  for (let k = 0, sq = Math.max(3, R(qh / 3)); k * sq < qw; k++) for (let j = 0; j * sq < qh; j++){ g.fillStyle = cols[(k + j * 2) % 4]; g.fillRect(qx + 2 + k * sq, top - 2 + j * sq, Math.min(sq, qw - k * sq - 2), Math.min(sq, qh - j * sq)); }
-  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(qx + 2, top - 2, qw - 2, 1); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(qx + 2, top - 2 + qh - 1, qw - 2, 1);
-  g.fillStyle = '#3a5f8a'; for (let x = qx + 3; x < qx + qw; x += 3) g.fillRect(x, top - 2 + qh, 1, 1);                                                  // little hem stitches
+/* ---------- geometry ---------- */
+const HS = { H:null, on:false, s:3, cx:0, cy:0, sel:null, mode:null, ghost:null, ptrs:new Map(), pinch:null, undo:null, anim:null, hits:[], shake:null, xpOpen:null };
+const H_ = () => state.house;
+const key = (i, j) => i + ',' + j;
+function roomAt(i, j){ const R = (HS.H || H_()).rooms; for (let k = 0; k < R.length; k++){ const r = R[k]; if (i >= r.x && i < r.x + r.w && j >= r.y && j < r.y + r.d) return k; } return -1; }
+const isFloor = (i, j) => roomAt(i, j) >= 0;
+function buildingAt(i, j){ return (HS.H || H_()).builds.find(b => i >= b.x && i < b.x + b.w && j >= b.y && j < b.y + b.d); }
+function fpOf(d, r){ return r % 2 ? [d.d, d.w] : [d.w, d.d]; }
+function tilesOf(d, x, y, r){ const [w, dd] = fpOf(d, r), out = []; for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) out.push([x + a, y + b]); return out; }
+function rotBox(b, W, D, r){ let [x, y, z, w, d, h, c] = b, cw = W, cd = D; for (let k = 0; k < r; k++){ [x, y, w, d] = [cd - (y + d), x, d, w]; [cw, cd] = [cd, cw]; } return [x, y, z, w, d, h, c]; }
+function reserved(){ const H = HS.H || H_(), s = new Set([key(H.door.x, H.door.y)]); H.links.forEach(l => { s.add(key(...l.a)); s.add(key(...l.b)); }); return s; }
+function wallAt(side, i, j){ if (!isFloor(i, j) || buildingAt(i, j)) return false; return side === 'N' ? !isFloor(i, j - 1) && !buildingAt(i, j - 1) : !isFloor(i - 1, j) && !buildingAt(i - 1, j); }
+function wallTiles(side, x, y, w){ const out = []; for (let k = 0; k < w; k++) out.push(side === 'N' ? [x + k, y] : [x, y + k]); return out; }
+function floorOcc(skip){ const m = {}; for (const it of (HS.H || H_()).items){ if (it.u === skip) continue; const d = HD[it.id]; if (d.surf !== 'floor' && d.surf !== 'rug') continue; for (const [a, b] of tilesOf(d, it.x, it.y, it.r || 0)) m[(d.surf === 'rug' ? 'r' : 'f') + key(a, b)] = it; } return m; }
+/* the one placement rule per surface: returns null when it fits, else a short reason a new player can read */
+function fitAt(d, x, y, r, side, skip){
+  const H = HS.H || H_();
+  if (d.outdoor && !d.indoor) return 'That one goes outside';
+  if (d.surf === 'wall'){
+    if (!side) return 'Wall items go on the back walls';
+    const ts = wallTiles(side, x, y, d.w), rm = roomAt(...ts[0]);
+    if (!ts.every(([a, b]) => wallAt(side, a, b) && roomAt(a, b) === rm)) return 'Needs a full back wall';
+    for (const it of H.items){ if (it.u === skip || HD[it.id].surf !== 'wall' || it.side !== side) continue;
+      const os = wallTiles(side, it.x, it.y, HD[it.id].w); if (os.some(([a, b]) => ts.some(([c, e]) => a === c && b === e))) return 'No room on this wall'; }
+    return null;
+  }
+  const ts = tilesOf(d, x, y, r), rm = roomAt(...ts[0]);
+  if (rm < 0 || !ts.every(([a, b]) => roomAt(a, b) === rm)) return ts.some(([a, b]) => isFloor(a, b)) ? 'Must fit inside one room' : 'Must go inside the house';
+  if (ts.some(([a, b]) => buildingAt(a, b))) return 'That part is still being built';
+  if (d.surf === 'rug'){ const occ = floorOcc(skip); return ts.some(([a, b]) => occ['r' + key(a, b)]) ? 'There\'s a rug there already' : null; }
+  const res = reserved(); if (ts.some(([a, b]) => res.has(key(a, b)))) return ts.some(([a, b]) => a === H.door.x && b === H.door.y) ? 'Keep the front door clear' : 'Blocks the doorway';
+  const occ = floorOcc(skip); if (ts.some(([a, b]) => occ['f' + key(a, b)])) return 'Something is in the way';
+  return null;
 }
+function topSlots(p){ const d = HD[p.id]; if (!d.top) return []; return d.surf === 'wall' ? wallTiles(p.side, p.x, p.y, d.w).map((t, k) => ({ p, k, t })) : tilesOf(d, p.x, p.y, p.r || 0).map((t, k) => ({ p, k, t })); }
+function fitTop(d, p, k, skip){
+  if (!p || !HD[p.id].top) return 'Needs a table or shelf';
+  if (k >= topSlots(p).length) return 'Needs a table or shelf';
+  if ((HS.H || H_()).items.some(o => o.u !== skip && o.p === p.u && o.k === k)) return 'That spot is taken';
+  return null;
+}
+
+/* ---------- drawing ---------- */
+let HOX = 0, HOY = 0;
+const hp = (i, j, z = 0) => [HOX + (i - j) * HT, HOY + (i + j) * HV - z];
+function hpoly(g, pts, col){ g.fillStyle = col; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0], pts[k][1]); g.closePath(); g.fill(); }
+const SH = {}; function sh(hex, a){ const k = hex + a; return SH[k] || (SH[k] = shade(hex, a)); }
+function hbox(g, x, y, z, w, d, h, col){
+  hpoly(g, [hp(x, y + d, z), hp(x + w, y + d, z), hp(x + w, y + d, z + h), hp(x, y + d, z + h)], sh(col, -.16));
+  hpoly(g, [hp(x + w, y, z), hp(x + w, y + d, z), hp(x + w, y + d, z + h), hp(x + w, y, z + h)], sh(col, -.32));
+  hpoly(g, [hp(x, y, z + h), hp(x + w, y, z + h), hp(x + w, y + d, z + h), hp(x, y + d, z + h)], col);
+}
+const behind = (a, b) => a.x + a.w <= b.x + 1e-6 || a.y + a.d <= b.y + 1e-6;   // a is drawn before b
+function topo(list){ const out = [], left = list.slice(); while (left.length){ let k = left.findIndex(a => !left.some(b => b !== a && behind(b, a) && !behind(a, b))); if (k < 0) k = 0; out.push(left.splice(k, 1)[0]); } return out; }
+function drawParts(g, d, x, y, z, r, sx = 1, sy = 1, col){
+  const [W, D] = [d.w, d.d], boxes = d.parts.map(b => rotBox(b, W, D, r)).map(([bx, by, bz, bw, bd, bh, c]) => ({ x:bx * sx, y:by * sy, z:bz, w:bw * sx, d:bd * sy, h:bh, c }));
+  for (const b of topo(boxes).sort((a, b) => 0)) hbox(g, x + b.x, y + b.y, z + b.z, b.w, b.d, b.h, col || d.c[b.c] || d.c[0]);
+}
+function drawWallItem(g, d, it, col, t){
+  for (const [u0, z0, u1, z1, c, dep] of d.parts){
+    const cc = col || (d.id === 'window' && c === 1 ? SKY[tod()][0] : d.c[c]);
+    if (it.side === 'N') hbox(g, it.x + u0, it.y, z0, u1 - u0, dep, z1 - z0, cc); else hbox(g, it.x, it.y + u0, z0, dep, u1 - u0, z1 - z0, cc);
+  }
+  if (d.clock && !col){ const m = new Date().getMinutes() / 60 * Math.PI * 2, [cx, cy] = it.side === 'N' ? hp(it.x + .5, it.y + .07, 32) : hp(it.x + .07, it.y + .5, 32); g.fillStyle = '#d8402f'; g.fillRect(Math.round(cx + Math.sin(m) * 2), Math.round(cy - Math.cos(m) * 2), 1, 1); g.fillStyle = '#3a2a1d'; g.fillRect(Math.round(cx), Math.round(cy), 1, 1); }
+  if (d.id === 'window' && !col && isNight()){ const [cx, cy] = it.side === 'N' ? hp(it.x + .4, it.y, 34) : hp(it.x, it.y + .4, 34); g.fillStyle = '#f3efd0'; g.fillRect(Math.round(cx), Math.round(cy), 1, 1); }
+}
+function topPos(p, k){ const d = HD[p.id], s = topSlots(p)[k]; if (!s) return null; const [a, b] = s.t;
+  return d.surf === 'wall' ? (p.side === 'N' ? { x:a, y:b + .02, z:d.top, sy:.34 } : { x:a + .02, y:b, z:d.top, sx:.34 }) : { x:a, y:b, z:d.top }; }
+function drawTop(g, it, p, col){ const d = HD[it.id], ps = topPos(p, it.k); if (!ps) return; const s = d.s || .6, sx = (ps.sx || 1) * s, sy = (ps.sy || 1) * s;
+  drawParts(g, d, ps.x + ((ps.sx || 1) - sx) / 2, ps.y + ((ps.sy || 1) - sy) / 2, ps.z, 0, sx, sy, col); }
+function bboxOf(pts){ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of pts){ x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } return [x0, y0, x1, y1]; }
+function itemBox(it){ const d = HD[it.id];
+  if (d.surf === 'wall'){ const [z0, z1] = [Math.min(...d.parts.map(p => p[1])), Math.max(...d.parts.map(p => p[3]))], e = it.side === 'N' ? [[it.x, it.y], [it.x + d.w, it.y]] : [[it.x, it.y], [it.x, it.y + d.w]]; return bboxOf(e.flatMap(([a, b]) => [hp(a, b, z0), hp(a, b, z1)])); }
+  if (d.surf === 'top'){ const p = (HS.H || H_()).items.find(o => o.u === it.p), ps = p && topPos(p, it.k); if (!ps) return [0, 0, 0, 0]; return bboxOf([hp(ps.x, ps.y, ps.z), hp(ps.x + (ps.sx || 1), ps.y + (ps.sy || 1), ps.z + 14), hp(ps.x + 1, ps.y, ps.z + 14), hp(ps.x, ps.y + 1, ps.z)]); }
+  const [w, dd] = fpOf(d, it.r || 0), h = d.surf === 'rug' ? 1 : Math.max(...d.parts.map(p => p[2] + p[5]));
+  return bboxOf([hp(it.x, it.y, h), hp(it.x + w, it.y, h), hp(it.x, it.y + dd, 0), hp(it.x + w, it.y + dd, 0), hp(it.x + w, it.y + dd, h), hp(it.x, it.y + dd, h)]);
+}
+function drawRug(g, d, x, y, r, col){
+  const [w, dd] = fpOf(d, r), c0 = col || d.c[0], c1 = col || d.c[1];
+  if (d.rug === 'round'){ for (let k = 0; k < 3; k++){ const m = .08 + k * .16; hpoly(g, [hp(x + w / 2, y + m, 1), hp(x + w - m, y + dd / 2, 1), hp(x + w / 2, y + dd - m, 1), hp(x + m, y + dd / 2, 1)], k % 2 ? c1 : c0); } return; }
+  hpoly(g, [hp(x + .06, y + .06, 1), hp(x + w - .06, y + .06, 1), hp(x + w - .06, y + dd - .06, 1), hp(x + .06, y + dd - .06, 1)], c0);
+  if (d.rug === 'stripe'){ const long = dd >= w; for (let k = 1; k < (long ? dd : w) * 3; k += 2){ const f = k / 3; if (long) hpoly(g, [hp(x + .1, y + f, 1), hp(x + w - .1, y + f, 1), hp(x + w - .1, y + f + .14, 1), hp(x + .1, y + f + .14, 1)], c1); else hpoly(g, [hp(x + f, y + .1, 1), hp(x + f + .14, y + .1, 1), hp(x + f + .14, y + dd - .1, 1), hp(x + f, y + dd - .1, 1)], c1); } }
+  else for (let a = 0; a < w * 2; a++) for (let b = 0; b < dd * 2; b++) if ((a + b) % 2) hpoly(g, [hp(x + .1 + a * .45, y + .1 + b * .45, 1), hp(x + .1 + (a + 1) * .45, y + .1 + b * .45, 1), hp(x + .1 + (a + 1) * .45, y + .1 + (b + 1) * .45, 1), hp(x + .1 + a * .45, y + .1 + (b + 1) * .45, 1)].map(([px, py]) => [Math.min(px, 1e9), py]), c1);
+}
+function floorTile(g, i, j, st){
+  const pts = [hp(i, j), hp(i + 1, j), hp(i + 1, j + 1), hp(i, j + 1)];
+  if (st.check){ hpoly(g, pts, st.c[(i + j) & 1 ? 1 : 0]); return; }
+  hpoly(g, pts, st.c[0]); g.strokeStyle = st.c[1]; g.lineWidth = .6;
+  if (st.id === 'floor-stone'){ g.beginPath(); g.moveTo(...hp(i + .5, j)); g.lineTo(...hp(i + .5, j + 1)); g.moveTo(...hp(i, j + .5)); g.lineTo(...hp(i + .5, j + .5)); g.stroke(); return; }
+  g.beginPath(); for (const f of [.33, .66]){ g.moveTo(...hp(i + f, j)); g.lineTo(...hp(i + f, j + 1)); } g.stroke();
+}
+function wallFace(g, side, i, j, h, st, low){
+  const a = side === 'N' ? [i, j] : [i, j], b = side === 'N' ? [i + 1, j] : [i, j + 1], base = sh(st.c[0], side === 'N' ? -.06 : -.18);
+  hpoly(g, [hp(...a, 0), hp(...b, 0), hp(...b, h), hp(...a, h)], base);
+  if (!low && st.stripe) for (let f = .125; f < 1; f += .25){ const p = side === 'N' ? [i + f, j] : [i, j + f], q = side === 'N' ? [i + f + .1, j] : [i, j + f + .1]; hpoly(g, [hp(...p, 4), hp(...q, 4), hp(...q, h), hp(...p, h)], sh(st.c[1], side === 'N' ? -.06 : -.18)); }
+  hpoly(g, [hp(...a, 0), hp(...b, 0), hp(...b, 4), hp(...a, 4)], sh('#6b4a2b', side === 'N' ? 0 : -.15));
+  hpoly(g, [hp(...a, h), hp(...b, h), hp(...b, h + 2), hp(...a, h + 2)], '#5a3d24');
+}
+function scaffold(g, b, t){
+  for (let i = b.x; i < b.x + b.w; i++) for (let j = b.y; j < b.y + b.d; j++){ hpoly(g, [hp(i, j), hp(i + 1, j), hp(i + 1, j + 1), hp(i, j + 1)], (i + j) & 1 ? '#d9b86a' : '#c9a24a'); g.strokeStyle = '#8c6a3c'; g.lineWidth = .7; g.beginPath(); g.moveTo(...hp(i, j)); g.lineTo(...hp(i + 1, j + 1)); g.stroke(); }
+  const [cx, cy] = hp(b.x + b.w / 2, b.y + b.d / 2), f = 1 - clamp((b.ready - Date.now()) / (b.total || 1), 0, 1);
+  hbox(g, b.x + b.w / 2 - .3, b.y + b.d / 2 - .3, 0, .6, .6, 6, '#b98f58'); hbox(g, b.x + b.w / 2 - .25, b.y + b.d / 2 - .25, 6, .5, .5, 4, '#a57d49');
+  g.fillStyle = '#3a2a1d'; g.fillRect(Math.round(cx - 12), Math.round(cy - 22), 24, 4); g.fillStyle = '#ffcf5a'; g.fillRect(Math.round(cx - 11), Math.round(cy - 21), Math.round(22 * f), 2);
+}
+function houseDraw(t){
+  const g = ig, W = ic.width, Hh = ic.height, H = H_(); houseTickAnim(t);
+  HOX = Math.round(W / 2 - HS.cx); HOY = Math.round(Hh / 2 - HS.cy);
+  const td = tod(), night = isNight();
+  const bg = g.createLinearGradient(0, 0, 0, Hh); bg.addColorStop(0, night ? '#141b2c' : '#2a3346'); bg.addColorStop(1, night ? '#0d111c' : '#1d2433'); g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
+  const hits = []; HS.hits = hits;
+  const gh = HS.ghost, moving = gh && gh.it ? gh.it.u : null;
+  // floors
+  H.rooms.forEach((r, k) => { const st = HD[r.floor]; for (let i = r.x; i < r.x + r.w; i++) for (let j = r.y; j < r.y + r.d; j++) floorTile(g, i, j, st); });
+  const dt0 = hp(H.door.x + .25, H.door.y + 1); hpoly(g, [hp(H.door.x + .2, H.door.y + .7), hp(H.door.x + .8, H.door.y + .7), hp(H.door.x + .8, H.door.y + 1), hp(H.door.x + .2, H.door.y + 1)], '#c99a4a');   // doormat
+  H.links.forEach(l => { const [a, b] = l.a; hpoly(g, [hp(a + .1, b + .1, .5), hp(a + .9, b + .1, .5), hp(a + .9, b + .9, .5), hp(a + .1, b + .9, .5)], 'rgba(255,255,255,.06)'); });
+  H.builds.forEach(b => scaffold(g, b, t));
+  if (HS.mode === 'place' || HS.mode === 'expand'){ g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = .5; H.rooms.forEach(r => { for (let i = r.x; i < r.x + r.w; i++) for (let j = r.y; j < r.y + r.d; j++){ g.beginPath(); g.moveTo(...hp(i, j, .5)); g.lineTo(...hp(i + 1, j, .5)); g.lineTo(...hp(i + 1, j + 1, .5)); g.stroke(); } }); }
+  // rugs
+  for (const it of H.items){ const d = HD[it.id]; if (d.surf !== 'rug' || it.u === moving) continue; drawRug(g, d, it.x, it.y, it.r || 0); hits.push([it, itemBox(it), 0]); }
+  // back walls, in depth order, then the things hung on them
+  const walls = [];
+  H.rooms.forEach((r, k) => { for (let i = r.x; i < r.x + r.w; i++) for (let j = r.y; j < r.y + r.d; j++){ if (wallAt('N', i, j)) walls.push(['N', i, j, k]); if (wallAt('W', i, j)) walls.push(['W', i, j, k]); } });
+  walls.sort((a, b) => (a[1] + a[2]) - (b[1] + b[2]) || (a[0] === 'W' ? -1 : 1));
+  for (const [s, i, j, k] of walls) wallFace(g, s, i, j, WALLH, HD[H.rooms[k].wall]);
+  if (gh && gh.d.surf === 'wall') for (const [s, i, j] of walls){ const ok = !fitAt(gh.d, i, j, 0, s, moving) || gh.d.w > 1; if (!ok) continue; const a = s === 'N' ? [i + .1, j] : [i, j + .1], b = s === 'N' ? [i + .9, j] : [i, j + .9]; hpoly(g, [hp(...a, 10), hp(...b, 10), hp(...b, 42), hp(...a, 42)], 'rgba(255,230,120,.14)'); }
+  const wallItems = H.items.filter(it => HD[it.id].surf === 'wall' && it.u !== moving).sort((a, b) => (a.x + a.y) - (b.x + b.y));
+  for (const it of wallItems){ drawWallItem(g, HD[it.id], it, null, t); hits.push([it, itemBox(it), 1]);
+    for (const c of H.items) if (c.p === it.u && c.u !== moving){ drawTop(g, c, it); hits.push([c, itemBox(c), 2]); } }
+  // floor items + low walls (front edges and between rooms), sorted together
+  const ents = [];
+  for (const it of H.items){ const d = HD[it.id]; if (d.surf !== 'floor' || it.u === moving) continue; const [w, dd] = fpOf(d, it.r || 0); ents.push({ x:it.x, y:it.y, w, d:dd, it }); }
+  H.rooms.forEach((r, k) => { for (let i = r.x; i < r.x + r.w; i++) for (let j = r.y; j < r.y + r.d; j++){
+    const lk = (a, b) => H.links.some(l => (l.a[0] === i && l.a[1] === j && l.b[0] === a && l.b[1] === b) || (l.b[0] === i && l.b[1] === j && l.a[0] === a && l.a[1] === b));
+    if (roomAt(i, j + 1) !== k && !lk(i, j + 1) && !(i === H.door.x && j === H.door.y)) ents.push({ x:i, y:j + 1, w:1, d:0, low:'S', i, j, k });
+    if (roomAt(i + 1, j) !== k && !lk(i + 1, j)) ents.push({ x:i + 1, y:j, w:0, d:1, low:'E', i, j, k });
+  } });
+  if (gh && gh.d.surf === 'floor' && gh.x != null){ const [w, dd] = fpOf(gh.d, gh.r); ents.push({ x:gh.x, y:gh.y, w, d:dd, ghost:true }); }
+  for (const e of topo(ents)){
+    if (e.low){ const st = HD[H.rooms[e.k].wall]; hbox(g, e.x, e.y, 0, e.w, e.d, LOWH, st.c[0]); hbox(g, e.x, e.y, LOWH, e.w, e.d, 1, '#5a3d24'); continue; }
+    if (e.ghost){ drawGhost(g, t); continue; }
+    const it = e.it, d = HD[it.id], broken = d.use && (it.cond ?? 100) <= 0;
+    const wig = HS.shake && HS.shake.u === it.u ? Math.sin((t - HS.shake.t) / 25) * .06 * Math.max(0, 1 - (t - HS.shake.t) / 400) : 0;
+    drawParts(g, d, it.x + wig, it.y, 0, it.r || 0);
+    if (d.id === 'stove' && !broken){ const [fx, fy] = hp(it.x + .5, it.y + .94, 10); g.fillStyle = Math.floor(t / 140) % 2 ? '#ffb347' : '#ff7a2e'; g.fillRect(Math.round(fx) - 1, Math.round(fy), 2, 2); }
+    hits.push([it, itemBox(it), 3]);
+    for (const c of H.items) if (c.p === it.u && c.u !== moving){ drawTop(g, c, it); hits.push([c, itemBox(c), 4]); }
+    if (d.use) wearFX(g, it, t);
+  }
+  if (gh && gh.d.surf !== 'floor') drawGhost(g, t);
+  // front door: an opening in the low front wall with a warm sill
+  { const [a, b] = [H.door.x, H.door.y]; hbox(g, a + .04, b + 1, 0, .1, 0, 16, '#8c5f36'); hbox(g, a + .86, b + 1, 0, .1, 0, 16, '#8c5f36'); hbox(g, a + .04, b + 1, 16, .92, 0, 2, '#6b4a2b'); }
+  // after dark: dim the room, lamps glow
+  if (night || td === 'dusk' || td === 'evening'){
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = td === 'night' ? '#8f8aa8' : td === 'evening' ? '#b3a8bf' : '#d8c8b4'; g.fillRect(0, 0, W, Hh); g.globalCompositeOperation = 'lighter';
+    for (const it of H.items){ const d = HD[it.id]; if (!d.glow || (d.use && ((it.cond ?? 100) <= 0 || !it.on))) continue; const b = itemBox(it), cx = (b[0] + b[2]) / 2, cy = b[1] + 3, rg = g.createRadialGradient(cx, cy, 1, cx, cy, d.surf === 'top' ? 26 : 46); rg.addColorStop(0, 'rgba(255,200,120,.35)'); rg.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = rg; g.fillRect(cx - 50, cy - 50, 100, 100); }
+    g.globalCompositeOperation = 'source-over';
+  }
+  // selection + targets
+  if (HS.sel){ const it = H.items.find(o => o.u === HS.sel); if (it){ const b = itemBox(it); g.strokeStyle = '#ffe27a'; g.lineWidth = 1; g.setLineDash([2, 2]); g.strokeRect(Math.round(b[0]) - 1.5, Math.round(b[1]) - 1.5, Math.round(b[2] - b[0]) + 3, Math.round(b[3] - b[1]) + 3); g.setLineDash([]); } else HS.sel = null; }
+  if (HS.mode === 'expand') drawExpandMarks(g, t);
+  if (gh && gh.d.surf === 'top') for (const s of allTopSlots(moving)){ const ps = topPos(s.p, s.k); if (!ps || H.items.some(o => o.u !== moving && o.p === s.p.u && o.k === s.k)) continue; const [cx, cy] = hp(ps.x + (ps.sx || 1) / 2, ps.y + (ps.sy || 1) / 2, ps.z); g.fillStyle = `rgba(255,230,120,${.45 + .25 * Math.sin(t / 200)})`; g.fillRect(Math.round(cx) - 2, Math.round(cy) - 1, 4, 2); }
+  placeActBar();
+}
+function drawGhost(g, t){
+  const gh = HS.ghost; if (!gh || gh.x == null && gh.p == null) return;
+  const col = gh.why ? '#e0533a' : '#7fd36a', d = gh.d;
+  g.globalAlpha = .35;
+  if (d.surf === 'floor' || d.surf === 'rug'){ for (const [a, b] of tilesOf(d, gh.x, gh.y, gh.r)) hpoly(g, [hp(a, b, 1), hp(a + 1, b, 1), hp(a + 1, b + 1, 1), hp(a, b + 1, 1)], col); }
+  g.globalAlpha = .82;
+  if (d.surf === 'floor') drawParts(g, d, gh.x, gh.y, 0, gh.r);
+  else if (d.surf === 'rug') drawRug(g, d, gh.x, gh.y, gh.r);
+  else if (d.surf === 'wall' && gh.side) drawWallItem(g, d, gh, gh.why ? col : null, t);
+  else if (d.surf === 'top' && gh.p) drawTop(g, gh, gh.p, gh.why ? col : null);
+  else if (d.surf === 'style' && gh.room != null){ const r = H_().rooms[gh.room]; g.globalAlpha = .4; for (let i = r.x; i < r.x + r.w; i++) for (let j = r.y; j < r.y + r.d; j++) hpoly(g, [hp(i, j, 1), hp(i + 1, j, 1), hp(i + 1, j + 1, 1), hp(i, j + 1, 1)], d.kind === 'floor' ? d.c[0] : col); }
+  g.globalAlpha = 1;
+}
+function wearFX(g, it, t){
+  const c = it.cond ?? 100; if (c >= 30) return;
+  const b = itemBox(it), cx = Math.round((b[0] + b[2]) / 2), cy = Math.round(b[1]);
+  if (c <= 0){ for (let k = 0; k < 3; k++){ const u = ((t / 900 + k / 3) % 1); g.fillStyle = `rgba(200,200,205,${.7 * (1 - u)})`; circ(g, Math.round(cx - 3 + k * 3 + Math.sin(u * 6) * 2), Math.round(cy - 4 - u * 14), 1 + Math.round(u * 2), `rgba(190,190,196,${.7 * (1 - u)})`); }
+    circ(g, cx + 7, cy - 2, 4, '#f3e7c9'); circ(g, cx + 7, cy - 2, 3, '#e0533a'); g.fillStyle = '#fff'; g.fillRect(cx + 6, cy - 4, 2, 4); g.fillRect(cx + 5, cy - 4, 4, 1); }
+  else if (Math.floor(t / 600) % 4 === 0){ g.fillStyle = '#ffcf5a'; g.fillRect(cx + 5, cy - 3, 1, 1); g.fillRect(cx + 7, cy - 5, 1, 1); }
+}
+function allTopSlots(skip){ return H_().items.filter(p => p.u !== skip && HD[p.id].top).flatMap(topSlots); }
+
+/* ---------- camera ---------- */
+function houseBounds(){ const H = H_(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const r of H.rooms.concat(H.builds)) for (const [a, b] of [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.d], [r.x + r.w, r.y + r.d]]){ const x = (a - b) * HT, y = (a + b) * HV; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y - WALLH - 4); y1 = Math.max(y1, y + 4); } return [x0, y0, x1, y1]; }
+const H_TOP = 64, H_BOT = 104;                       // css px kept clear for the title and the bottom bar
+function houseFit(){
+  const [x0, y0, x1, y1] = houseBounds(), s = clamp(Math.min(innerWidth * .94 / (x1 - x0), (innerHeight - H_TOP - H_BOT) / (y1 - y0)), 1.2, 5.5);
+  return { s, cx:(x0 + x1) / 2, cy:(y0 + y1) / 2 + (innerHeight / 2 - (H_TOP + innerHeight - H_BOT) / 2) / s, sMin:s * .8 };
+}
+function houseScale(s){ HS.s = s; const w = Math.ceil(innerWidth / s), h = Math.ceil(innerHeight / s); if (ic.width !== w || ic.height !== h){ ic.width = w; ic.height = h; } ic.style.width = innerWidth + 'px'; ic.style.height = innerHeight + 'px'; }
+function houseClampCam(){ const [x0, y0, x1, y1] = houseBounds(); HS.cx = clamp(HS.cx, x0, x1); HS.cy = clamp(HS.cy, y0, y1); }
+function houseTickAnim(t){ const A = HS.anim; if (!A) return; const u = clamp((t - A.t0) / A.T, 0, 1), e = 1 - Math.pow(1 - u, 3);
+  houseScale(A.s0 + (A.s1 - A.s0) * e); HS.cx = A.x0 + (A.x1 - A.x0) * e; HS.cy = A.y0 + (A.y1 - A.y0) * e; if (u >= 1){ HS.anim = null; if (A.done) A.done(); } }
+function camTo(s1, x1, y1, T = 380, done){ HS.anim = { t0:performance.now(), T, s0:HS.s, s1, x0:HS.cx, x1, y0:HS.cy, y1, done }; }
+function recenter(){ const f = houseFit(); camTo(f.s, f.cx, f.cy, 320); }
+
+/* ---------- enter / exit: one continuous move through the front door ---------- */
+function startHome(){
+  if (HM.on) return; houseEnsure(state); closeSheet(); stopPlacing && stopPlacing();
+  const ck = Object.keys(state.objs).find(k => state.objs[k].t === 'cottage'), [ci, cj] = ck ? ck.split(',').map(Number) : [6, 6], p = scr(ci, cj);
+  cv.style.transformOrigin = `${p.x * PIX}px ${(p.y - 10) * PIX}px`; cv.style.transition = 'transform .32s ease-in, opacity .32s ease-in'; cv.style.transform = 'scale(2.6)'; cv.style.opacity = '0';
+  snd(330, .08, 'triangle', .04);
+  setTimeout(() => {
+    HM.on = true; HS.on = true; HS.sel = null; HS.mode = null; HS.ghost = null; $('#homeWrap').classList.add('on'); document.body.classList.add('homeon');
+    const f = houseFit(), H = H_(), [dx, dy] = [(H.door.x - H.door.y) * HT, (H.door.x + H.door.y + 1) * HV];
+    houseScale(f.s * 1.9); HS.cx = dx; HS.cy = dy - 6; camTo(f.s, f.cx, f.cy, 480);
+    ic.style.transition = 'none'; ic.style.opacity = '0'; requestAnimationFrame(() => { ic.style.transition = 'opacity .28s'; ic.style.opacity = '1'; });
+    cv.style.transition = 'none'; cv.style.transform = ''; cv.style.opacity = '1';
+    houseUI(); houseTick();
+    if (!state.houseTip){ state.houseTip = 1; save(); setTimeout(houseTutorial, 700); }
+    else if (state.houseRefund){ toast(`📦 ${state.houseRefund} item${state.houseRefund > 1 ? 's' : ''} didn't fit and went to Storage.`); state.houseRefund = 0; save(); }
+  }, 300);
+}
+function stopHome(){
+  if (HM.view) stopWindow(); cancelPlace(true); HS.mode = null; houseActHide(); closeSheet();
+  const H = H_(), f = houseFit(); camTo(HS.s * 1.9, (H.door.x - H.door.y) * HT, (H.door.x + H.door.y + 1) * HV, 280);
+  ic.style.transition = 'opacity .26s'; ic.style.opacity = '0'; snd(260, .08, 'triangle', .04);
+  setTimeout(() => {
+    HM.on = false; HS.on = false; $('#homeWrap').classList.remove('on'); document.body.classList.remove('homeon');
+    cv.style.transition = 'none'; cv.style.transform = 'scale(2.6)'; cv.style.opacity = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => { cv.style.transition = 'transform .36s ease-out, opacity .3s ease-out'; cv.style.transform = ''; cv.style.opacity = '1'; }));
+  }, 260);
+}
+$('#hClose').onclick = e => { e.stopPropagation(); if (HM.view){ stopWindow(); houseUI(); } };
+$('#hClose').onpointerdown = e => e.stopPropagation();
+hc.addEventListener('pointerup', e => { if (!HM.view) return; const M = mugRect(), px = e.clientX / PIX, py = e.clientY / PIX; if (px >= M.x - 4 && px <= M.x + M.w + 8 && py >= M.y - 12 && py <= M.y + M.h + 4) sip(); });
+
+/* ---------- UI: title, bottom bar, item action bar, placement bar ---------- */
+function houseUI(){
+  const pl = HS.mode === 'place', xp = HS.mode === 'expand';
+  $('#hBar').style.display = pl || xp || HM.view ? 'none' : ''; $('#hPlace').style.display = pl ? '' : 'none'; $('#hXp').style.display = xp ? '' : 'none';
+  $('#hUndo').style.display = HS.undo && !pl && !xp && !HM.view ? '' : 'none';
+  $('#hClose').style.display = HM.view ? '' : 'none'; $('#hFit').style.display = HM.view ? 'none' : '';
+  $('#iCoins').textContent = state.res.coins; $('#iWood').textContent = state.res.wood; $('#iStone').textContent = state.res.stone;
+  const t = $('#hTitle'), s = $('#hSub');
+  if (pl){ const gh = HS.ghost; t.textContent = gh.d.name; s.textContent = gh.why || ({ floor:'Drag to move it. Tap ✓ to set it down.', rug:'Drag to move it. Furniture can sit on top.', wall:'Drag along a back wall. Tap ✓ to hang it.', top:'Drag onto a glowing table or shelf.', style:'Tap the room to repaint. Tap ✓ to keep it.' })[gh.d.surf]; s.classList.toggle('bad', !!gh.why); }
+  else if (xp){ t.textContent = 'Expand'; s.textContent = 'Tap a ＋ to grow this room or attach a new one'; s.classList.remove('bad'); }
+  else { t.textContent = 'Home sweet home'; s.textContent = 'Tap anything to use, move or turn it'; s.classList.remove('bad'); }
+}
+function houseActHide(){ $('#hAct').classList.remove('on'); }
+function houseAct(it){
+  const d = HD[it.id], H = H_(), broken = d.use && (it.cond ?? 100) <= 0, b = [];
+  if (d.use && !broken) b.push(`<button class="btn primary" data-a="use">${d.use.k === 'light' ? (it.on ? 'Turn off' : 'Turn on') : d.use.label}</button>`);
+  if (broken) b.push('<button class="btn primary" data-a="fix">🔧 Repair</button>');
+  b.push('<button class="btn" data-a="move">Move</button>');
+  if ((d.surf === 'floor' || d.surf === 'rug') && (d.w !== d.d || d.parts)) b.push('<button class="btn" data-a="rot">⟳</button>');
+  b.push('<button class="btn" data-a="store">📦</button>', '<button class="btn" data-a="info">ℹ️</button>');
+  const el = $('#hAct'); el.innerHTML = b.join(''); el.classList.add('on'); HS.actU = it.u;
+  const bind = { use:() => houseUse(it), fix:() => startRepair(it), move:() => beginMove(it), rot:() => rotateInPlace(it), store:() => storeItem(it), info:() => itemInfo(it) };
+  el.querySelectorAll('[data-a]').forEach(x => x.onclick = e => { e.stopPropagation(); snd(520, .03); bind[x.dataset.a](); });
+  placeActBar();
+}
+function placeActBar(){ const el = $('#hAct'); if (!el.classList.contains('on')) return; const it = H_().items.find(o => o.u === HS.actU); if (!it || HS.sel !== it.u){ houseActHide(); return; }
+  const b = itemBox(it), x = ((b[0] + b[2]) / 2) * HS.s, y = b[1] * HS.s - 10, w = el.offsetWidth || 220;
+  el.style.left = clamp(x - w / 2, 6, innerWidth - w - 6) + 'px'; el.style.top = clamp(y - 52, 56, innerHeight - 170) + 'px'; }
+
+/* ---------- input: one finger pans or drags the held item, two fingers pinch ---------- */
+const lowXY = (cx, cy) => [cx / HS.s, cy / HS.s];
+ic.addEventListener('pointerdown', e => { HS.ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t:performance.now(), cx:HS.cx, cy:HS.cy });
+  try { ic.setPointerCapture(e.pointerId); } catch (_) {}
+  if (HS.ptrs.size === 2){ const [a, b] = [...HS.ptrs.values()]; HS.pinch = { d:Math.hypot(a.x - b.x, a.y - b.y), s:HS.s, mx:(a.x + b.x) / 2, my:(a.y + b.y) / 2, cx:HS.cx, cy:HS.cy }; }
+  HS.anim = null; });
+ic.addEventListener('pointermove', e => { const p = HS.ptrs.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+  if (HS.pinch && HS.ptrs.size >= 2){ const [a, b] = [...HS.ptrs.values()], Pn = HS.pinch, f = houseFit(); const s = clamp(Pn.s * Math.hypot(a.x - b.x, a.y - b.y) / Pn.d, f.sMin, 7); houseScale(s);
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; HS.cx = Pn.cx - (mx - Pn.mx) / s; HS.cy = Pn.cy - (my - Pn.my) / s; houseClampCam(); p.drag = true; return; }
+  if (HS.ptrs.size !== 1) return;
+  if (!p.drag && Math.hypot(p.x - p.x0, p.y - p.y0) > 8) p.drag = true;
+  if (!p.drag) return;
+  if (HS.mode === 'place'){ ghostTo(p.x, p.y); edgePan(p.x, p.y); }
+  else { HS.cx = p.cx - (p.x - p.x0) / HS.s; HS.cy = p.cy - (p.y - p.y0) / HS.s; houseClampCam(); houseActHide(); }
+});
+const endPtr = e => { const p = HS.ptrs.get(e.pointerId); if (!p) return; HS.ptrs.delete(e.pointerId); if (HS.ptrs.size < 2) HS.pinch = null; HS.edge = null;
+  if (e.type === 'pointerup' && !p.drag && HS.ptrs.size === 0 && performance.now() - p.t < 600) houseTap(p.x, p.y); };
+ic.addEventListener('pointerup', endPtr); ic.addEventListener('pointercancel', endPtr);
+ic.addEventListener('wheel', e => { e.preventDefault(); const f = houseFit(); houseScale(clamp(HS.s * (e.deltaY < 0 ? 1.12 : .89), f.sMin, 7)); }, { passive:false });
+function edgePan(x, y){ const m = 44, vx = x < m ? -1 : x > innerWidth - m ? 1 : 0, vy = y < m + 40 ? -1 : y > innerHeight - m - 60 ? 1 : 0; HS.edge = vx || vy ? [vx, vy, x, y] : null; }
+function houseTick(){ if (!HS.on) return; if (HS.edge && HS.mode === 'place'){ HS.cx += HS.edge[0] * 3; HS.cy += HS.edge[1] * 3; houseClampCam(); ghostTo(HS.edge[2], HS.edge[3]); } setTimeout(houseTick, 30); }
+function hull(P){ P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of P){ while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of P.reverse()){ while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1)); }
+function inPoly(x, y, P){ let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function itemPoly(it){ const d = HD[it.id];
+  if (d.surf === 'rug'){ const [w, dd] = fpOf(d, it.r || 0); return [hp(it.x, it.y, 1), hp(it.x + w, it.y, 1), hp(it.x + w, it.y + dd, 1), hp(it.x, it.y + dd, 1)]; }
+  if (d.surf === 'floor'){ const P = []; for (const b of d.parts){ const [x, y, z, w, dd, h] = rotBox(b, d.w, d.d, it.r || 0); for (const [a, c] of [[0, 0], [w, 0], [0, dd], [w, dd]]) for (const zz of [z, z + h]) P.push(hp(it.x + x + a, it.y + y + c, zz)); } return hull(P); }
+  const b = itemBox(it); return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]; }
+function pickItem(cx, cy){ const [x, y] = lowXY(cx, cy), pad = 20 / HS.s; let strict = null, near = null, nd = 1e9;   // last drawn = front-most
+  for (const [it, b] of HS.hits){ if (inPoly(x, y, itemPoly(it))){ strict = it; continue; }
+    const dx = Math.max(b[0] - x, 0, x - b[2]), dy = Math.max(b[1] - y, 0, y - b[3]), dd = Math.hypot(dx, dy); if (dd < pad && dd <= nd){ nd = dd; near = it; } }
+  return strict || near; }
+function tileAt(cx, cy){ const [x, y] = lowXY(cx, cy), a = (x - HOX) / HT, b = (y - HOY) / HV; return [(a + b) / 2, (b - a) / 2]; }
+function houseTap(x, y){
+  if (HM.view) return;
+  if (HS.mode === 'place'){ ghostTo(x, y + 48); return; }
+  if (HS.mode === 'expand'){ tapExpand(x, y); return; }
+  const it = pickItem(x, y);
+  if (!it){ const [fi, fj] = tileAt(x, y), b = buildingAt(Math.floor(fi), Math.floor(fj)); if (b) toast(`🏗️ Building… ready in ${fmtLeft(b.ready - Date.now())}`); HS.sel = null; houseActHide(); return; }
+  snd(560, .03); HS.sel = it.u; houseAct(it);
+}
+
+/* ---------- placement ---------- */
+function snapshot(){ return JSON.stringify(H_()); }
+function commit(snap, msg){ HS.undo = snap; save(); houseUI(); if (msg) toast(msg); }
+$('#hUndo').onclick = () => { if (!HS.undo) return; state.house = JSON.parse(HS.undo); HS.undo = null; HS.sel = null; houseActHide(); save(); houseUI(); snd(420, .05); toast('↶ Undone'); };
+function beginPlace(d, it, from){
+  houseActHide(); HS.sel = null;
+  const g = HS.ghost = { d, id:d.id, it, from, r:it ? it.r || 0 : 0, x:null, y:null, side:it ? it.side : null, p:null, k:null, room:null };
+  HS.mode = 'place';
+  if (it && d.surf !== 'top'){ g.x = it.x; g.y = it.y; } else if (it && d.surf === 'top'){ g.p = H_().items.find(o => o.u === it.p); g.k = it.k; }
+  else { const f = houseFit(); ghostTo(innerWidth / 2, (H_TOP + innerHeight - H_BOT) / 2 + 48); }
+  ghostCheck(); houseUI();
+}
+function ghostTo(cx, cy){
+  const g = HS.ghost; if (!g) return; const fy = cy - 48, [fi, fj] = tileAt(cx, fy), d = g.d, skip = g.it && g.it.u;
+  if (d.surf === 'floor' || d.surf === 'rug'){ const [w, dd] = fpOf(d, g.r); g.x = Math.round(fi - w / 2); g.y = Math.round(fj - dd / 2); }
+  else if (d.surf === 'wall'){ const [lx, ly] = lowXY(cx, fy); let best = null;
+    H_().rooms.forEach(r => { for (let i = r.x; i < r.x + r.w; i++) for (let j = r.y; j < r.y + r.d; j++) for (const s of ['N', 'W']){ if (!wallAt(s, i, j)) continue;
+      const [px, py] = s === 'N' ? hp(i + .5, j, 28) : hp(i, j + .5, 28), dist = Math.hypot(px - lx, py - ly); if (!best || dist < best[0]) best = [dist, s, i, j]; } });
+    if (best){ const [, s, i, j] = best, off = Math.floor((d.w - 1) / 2); g.side = s; g.x = s === 'N' ? i - off : i; g.y = s === 'N' ? j : j - off; }
+  }
+  else if (d.surf === 'top'){ const [lx, ly] = lowXY(cx, fy); let best = null;
+    for (const s of allTopSlots(skip)){ const ps = topPos(s.p, s.k), [px, py] = hp(ps.x + (ps.sx || 1) / 2, ps.y + (ps.sy || 1) / 2, ps.z), dist = Math.hypot(px - lx, py - ly); if (!best || dist < best[0]) best = [dist, s]; }
+    if (best && best[0] < 40){ g.p = best[1].p; g.k = best[1].k; } else { g.p = null; g.k = null; }
+  }
+  else if (d.surf === 'style'){ const k = roomAt(Math.floor(fi), Math.floor(fj)); if (k >= 0) g.room = k; }
+  ghostCheck(); houseUI();
+}
+function ghostCheck(){ const g = HS.ghost, d = g.d, skip = g.it && g.it.u;
+  g.why = d.surf === 'top' ? fitTop(d, g.p, g.k, skip) : d.surf === 'style' ? (g.room == null ? 'Tap a room' : null) : g.x == null ? 'Drag it into place' : fitAt(d, g.x, g.y, g.r, g.side, skip); }
+function rotateGhost(){ const g = HS.ghost; if (!g || (g.d.surf !== 'floor' && g.d.surf !== 'rug')) return; g.r = (g.r + 1) % 4; ghostCheck(); houseUI(); snd(600, .03); }
+function confirmPlace(){
+  const g = HS.ghost; if (!g) return; ghostCheck();
+  if (g.why){ HS.shake = { u:-1, t:performance.now() }; snd(180, .1, 'square', .03); toast(g.why); return; }
+  const snap = HS.snap || snapshot(), H = H_(), d = g.d;
+  if (d.surf === 'style'){ const r = H.rooms[g.room]; r[d.kind] = d.id; }
+  else if (g.it){ const it = g.it; if (d.surf === 'top'){ it.p = g.p.u; it.k = g.k; } else { const dx = g.x - it.x, dy = g.y - it.y; Object.assign(it, { x:g.x, y:g.y, r:g.r, side:g.side }); } }
+  else { const o = { u:H.uid++, id:d.id }; if (d.surf === 'top'){ o.p = g.p.u; o.k = g.k; } else Object.assign(o, { x:g.x, y:g.y, r:g.r }, d.surf === 'wall' ? { side:g.side } : {}); if (d.use) o.cond = 100; if (d.use && d.use.k === 'light') o.on = 1;
+    H.items.push(o); H.inv[d.id]--; if (!H.inv[d.id]) delete H.inv[d.id]; }
+  // move a table: what sits on it comes along (top items follow their parent automatically)
+  HS.ghost = null; HS.mode = null; HS.snap = null; jingle([660, 880]); commit(snap); houseUI();
+}
+function cancelPlace(silent){ if (HS.mode !== 'place') return; HS.ghost = null; HS.mode = null; HS.snap = null; if (!silent){ snd(300, .04); houseUI(); } }
+function beginMove(it){ HS.snap = snapshot(); beginPlace(HD[it.id], it); }
+function rotateInPlace(it){ const d = HD[it.id], r = ((it.r || 0) + 1) % 4, why = fitAt(d, it.x, it.y, r, null, it.u);
+  if (why){ HS.shake = { u:it.u, t:performance.now() }; snd(180, .1, 'square', .03); toast(why); return; }
+  const snap = snapshot(); it.r = r; snd(600, .03); commit(snap); houseAct(it); }
+function storeItem(it){ const H = H_(), snap = snapshot(), kids = H.items.filter(o => o.p === it.u);
+  for (const o of [it, ...kids]){ H.inv[o.id] = (H.inv[o.id] || 0) + 1; }
+  H.items = H.items.filter(o => o !== it && !kids.includes(o)); HS.sel = null; houseActHide();
+  commit(snap, kids.length ? `📦 Stored, along with ${kids.map(o => HD[o.id].name.toLowerCase()).join(' and ')}` : '📦 Moved to Storage'); }
+function itemInfo(it){ const d = HD[it.id], c = it.cond ?? 100;
+  sheet(`<h2>${d.name}</h2><p>${d.desc}</p><p><small>${SURF_ICON[d.surf]} ${SURF_NAME[d.surf]}${d.top ? ' · holds tabletop items' : ''}</small></p>
+    ${d.use && d.use.wear ? `<div class="row"><span class="grow">Condition<small>${c <= 0 ? 'Broken: needs a hands-on repair' : c < 30 ? 'Worn: acting up a little' : 'Good'}</small></span><div class="cond"><i style="width:${Math.max(0, c)}%"></i></div></div>` : ''}
+    <div class="row"><span class="grow">Effect<small>${d.effect || 'None yet. Item bonuses are coming.'}</small></span></div>
+    <div class="actions"><button class="btn" data-a="x">Close</button></div>`, { x: closeSheet }); }
+
+/* ---------- using things (and wearing them out) ---------- */
+function houseUse(it){
+  const d = HD[it.id], u = d.use; if (!u) return;
+  if ((it.cond ?? 100) <= 0){ toast(`The ${d.name.toLowerCase()} is broken. Tap 🔧 Repair.`); return; }
+  if (u.wear){ it.cond = Math.max(0, (it.cond ?? 100) - u.wear); save(); }
+  houseActHide(); HS.sel = null;
+  if ((it.cond ?? 100) <= 0){ setTimeout(() => toast(`💥 The ${d.name.toLowerCase()} just broke! Tap it, then 🔧 Repair.`), 400); snd(140, .3, 'sawtooth', .04); }
+  else if (it.cond < 30) setTimeout(() => toast(`🔧 The ${d.name.toLowerCase()} is making a funny noise…`), 400);
+  if (u.k === 'cook'){ if (it.cond > 0) openKitchen(); }
+  else if (u.k === 'book') openBook();
+  else if (u.k === 'window'){ startWindow(); houseUI(); }
+  else if (u.k === 'sleep') toast('You curl up for a quick nap… 😴');
+  else if (u.k === 'chill') toast('Cold lemonade inside. Ahh. 🧃');
+  else if (u.k === 'light'){ it.on = it.on ? 0 : 1; save(); toast(it.on ? '💡 On' : 'Off'); }
+}
+
+/* ---------- shop, crafting and made-to-order ---------- */
+const priceTxt = d => d.craft ? Object.entries(d.craft).map(([k, v]) => `${RES_ICON[k]} ${v}`).join(' · ') : d.price ? `🪙 ${d.price}` : 'Free';
+const canPay = d => d.craft ? afford(d.craft) : state.res.coins >= (d.price || 0);
+function pay(d){ if (d.craft) for (const k in d.craft) state.res[k] -= d.craft[k]; else state.res.coins -= d.price || 0; hud(); houseUI(); }
+function openShop(cat = 'Furniture'){
+  const H = H_(), binds = {}, tabs = HCATS.map(c => `<button class="btn sm ${c === cat ? 'primary' : ''}" data-a="c${c}">${c}</button>`).join('');
+  HCATS.forEach(c => binds['c' + c] = () => openShop(c));
+  const rows = HI.filter(d => d.cat === cat).map(d => {
+    const own = d.surf === 'style' ? !!H.styles[d.id] : false, out = d.outdoor, ord = H.orders.find(o => o.id === d.id), ok = !own && !out && !ord && canPay(d);
+    const verb = d.craft ? 'Craft' : d.build ? 'Order' : 'Buy', lbl = own ? 'Owned' : out ? 'Soon' : ord ? fmtLeft(ord.ready - Date.now()) : verb;
+    binds['b' + d.id] = () => buyItem(d, cat);
+    return `<div class="row"><span class="sw">${swatch(d)}</span><span class="grow">${d.name} <small>${SURF_ICON[d.surf]} ${out ? 'For the yard: decorating outside comes next' : SURF_NAME[d.surf]}</small><small>${d.desc}${d.build ? ` Takes ${d.build} min to make.` : ''}</small><small><b>${priceTxt(d)}</b>${H.inv[d.id] ? ` · ${H.inv[d.id]} in storage` : ''}</small></span><button class="btn sm ${ok ? 'primary' : ''}" data-a="b${d.id}" ${ok ? '' : 'disabled'}>${lbl}</button></div>`;
+  }).join('');
+  sheet(`<h2>🛒 Home shop</h2><div class="tabs wrap">${tabs}</div>${rows}<p><small>Bought items go to 📦 Storage. Craft uses wood, stone or seeds. Made-to-order items arrive after a wait.</small></p>`, binds);
+}
+function swatch(d){ return (d.c || []).slice(0, 3).map(c => `<i style="background:${c}"></i>`).join(''); }
+function buyItem(d, cat){
+  const H = H_(); if (!canPay(d)) return; pay(d);
+  if (d.surf === 'style'){ H.styles[d.id] = 1; save(); jingle([660, 880, 990]); toast(`🎨 ${d.name} added to Storage → Styles`); openShop(cat); return; }
+  if (d.build){ const ms = d.build * HMIN(); H.orders.push({ id:d.id, ready:Date.now() + ms, total:ms }); save(); toast(`🔨 ${d.name} is being made. Ready in ${fmtLeft(ms)}.`); openShop(cat); return; }
+  H.inv[d.id] = (H.inv[d.id] || 0) + 1; save(); jingle([660, 880]); toast(`📦 ${d.name} is in Storage`); openShop(cat);
+}
+function openStorage(){
+  const H = H_(), binds = {}, own = Object.entries(H.inv).filter(([, n]) => n > 0);
+  const rows = own.map(([id, n]) => { const d = HD[id]; binds['p' + id] = () => { closeSheet(); HS.snap = snapshot(); beginPlace(d, null); }; binds['s' + id] = () => sellItem(d);
+    const val = d.craft ? 'refund half' : `🪙 ${Math.floor((d.price || 0) / 2)}`;
+    return `<div class="row"><span class="sw">${swatch(d)}</span><span class="grow">${d.name} ×${n}<small>${SURF_ICON[d.surf]} ${SURF_NAME[d.surf]}</small></span><button class="btn sm" data-a="s${id}">Sell<small>${val}</small></button><button class="btn sm primary" data-a="p${id}" ${d.outdoor ? 'disabled' : ''}>Place</button></div>`; }).join('');
+  const sty = Object.keys(H.styles).map(id => { const d = HD[id]; binds['y' + id] = () => { closeSheet(); HS.snap = snapshot(); beginPlace(d, null); };
+    return `<div class="row"><span class="sw">${swatch(d)}</span><span class="grow">${d.name}<small>${d.kind === 'wall' ? 'Walls' : 'Floor'}</small></span><button class="btn sm" data-a="y${id}">Apply</button></div>`; }).join('');
+  const ords = H.orders.map(o => `<div class="row"><span class="grow">${HD[o.id].name}<small>Being made · ready in ${fmtLeft(o.ready - Date.now())}</small></span></div>`).join('');
+  sheet(`<h2>📦 Storage</h2>${rows || '<p>Nothing in storage. Visit the 🛒 Shop.</p>'}${ords ? '<h3>On order</h3>' + ords : ''}<h3>🎨 Styles</h3>${sty}`, binds);
+}
+function sellItem(d){ const H = H_(); if (!H.inv[d.id]) return; H.inv[d.id]--; if (!H.inv[d.id]) delete H.inv[d.id];
+  if (d.craft) for (const k in d.craft) state.res[k] += Math.floor(d.craft[k] / 2); else state.res.coins += Math.floor((d.price || 0) / 2);
+  save(); hud(); houseUI(); snd(990, .06, 'triangle'); toast(`Sold ${d.name}`); openStorage(); }
+
+/* ---------- expansion: grow a room by a strip, or attach a new room at a doorway ---------- */
+const XP_MAX_ROOMS = 6, XP_MAX_SIDE = 9;
+function growCost(len){ return { coins:10 * len, wood:2 * len }; }
+const ROOM_COST = { 3:{ coins:40, wood:10, stone:6 }, 4:{ coins:70, wood:16, stone:10 } };
+function openExpandMode(){ closeSheet(); houseActHide(); HS.sel = null; HS.mode = 'expand'; houseUI(); recenter(); }
+function expandMarks(){
+  const H = H_(), out = [], seen = new Set();
+  H.rooms.forEach((r, k) => { for (let i = r.x; i < r.x + r.w; i++) for (let j = r.y; j < r.y + r.d; j++) for (const [di, dj, side] of [[0, -1, 'N'], [-1, 0, 'W'], [0, 1, 'S'], [1, 0, 'E']]){
+    const a = i + di, b = j + dj; if (isFloor(a, b) || buildingAt(a, b) || seen.has(key(a, b))) continue; if (a === H.door.x && b === H.door.y + 1) continue;
+    seen.add(key(a, b)); out.push({ k, i, j, a, b, side }); } });
+  return out;
+}
+function drawExpandMarks(g, t){ for (const m of expandMarks()){ const [cx, cy] = hp(m.a + .5, m.b + .5, 1), pulse = 1 + Math.sin(t / 250 + m.a) * .5;
+  hpoly(g, [hp(m.a + .2, m.b + .2, 1), hp(m.a + .8, m.b + .2, 1), hp(m.a + .8, m.b + .8, 1), hp(m.a + .2, m.b + .8, 1)], 'rgba(255,207,90,.25)');
+  g.fillStyle = '#ffcf5a'; g.fillRect(Math.round(cx) - 3, Math.round(cy - pulse), 7, 1); g.fillRect(Math.round(cx), Math.round(cy - 3 - pulse), 1, 7); } }
+function tapExpand(x, y){
+  const [fi, fj] = tileAt(x, y), a = Math.floor(fi), b = Math.floor(fj), m = expandMarks().find(m => m.a === a && m.b === b);
+  if (!m){ HS.mode = null; houseUI(); return; }
+  const H = H_(), r = H.rooms[m.k], len = m.side === 'N' || m.side === 'S' ? r.w : r.d, strip = growStrip(r, m.side), cost = growCost(len);
+  const growWhy = (m.side === 'N' || m.side === 'S' ? r.d : r.w) >= XP_MAX_SIDE ? 'This room is as big as it gets' : rectClash(strip) ? 'Another room is in the way' : !afford(cost) ? 'Not enough supplies' : null;
+  const opts = [3, 4].map(n => { const R = newRoomRect(m, n), c = ROOM_COST[n]; return { n, R, c, why:H.rooms.length + H.builds.filter(b => b.kind === 'room').length >= XP_MAX_ROOMS ? 'Your cottage has its six rooms' : rectClash(R) ? 'Not enough space here' : !afford(c) ? 'Not enough supplies' : null }; });
+  const binds = { grow: () => startBuild({ kind:'grow', room:m.k, side:m.side, ...strip }, cost, 3 + len), x: closeSheet };
+  opts.forEach(o => binds['r' + o.n] = () => startBuild({ kind:'room', ...o.R, link:{ a:[m.i, m.j], b:[m.a, m.b] } }, o.c, 6 + o.n * 2));
+  sheet(`<h2>🏗️ Expand</h2>
+    <div class="row"><span class="grow">Grow this room<small>Adds a strip of ${len} floor tiles on this side. Things on a moved wall move with it.</small><small><b>${costTxt(cost)}</b> · ${3 + len} min${growWhy ? ` · <span class="bad">${growWhy}</span>` : ''}</small></span><button class="btn sm ${growWhy ? '' : 'primary'}" data-a="grow" ${growWhy ? 'disabled' : ''}>Grow</button></div>
+    ${opts.map(o => `<div class="row"><span class="grow">Attach a ${o.n}×${o.n} room<small>A separate room with a doorway right here.</small><small><b>${costTxt(o.c)}</b> · ${6 + o.n * 2} min${o.why ? ` · <span class="bad">${o.why}</span>` : ''}</small></span><button class="btn sm ${o.why ? '' : 'primary'}" data-a="r${o.n}" ${o.why ? 'disabled' : ''}>Attach</button></div>`).join('')}
+    <div class="actions"><button class="btn" data-a="x">Cancel</button></div>`, binds);
+}
+function growStrip(r, side){ return side === 'N' ? { x:r.x, y:r.y - 1, w:r.w, d:1 } : side === 'S' ? { x:r.x, y:r.y + r.d, w:r.w, d:1 } : side === 'W' ? { x:r.x - 1, y:r.y, w:1, d:r.d } : { x:r.x + r.w, y:r.y, w:1, d:r.d }; }
+function newRoomRect(m, n){ const o = Math.floor(n / 2); return m.side === 'N' ? { x:m.a - o, y:m.b - n + 1, w:n, d:n } : m.side === 'S' ? { x:m.a - o, y:m.b, w:n, d:n } : m.side === 'W' ? { x:m.a - n + 1, y:m.b - o, w:n, d:n } : { x:m.a, y:m.b - o, w:n, d:n }; }
+function rectClash(R){ const H = H_(); for (let i = R.x; i < R.x + R.w; i++) for (let j = R.y; j < R.y + R.d; j++){ if (isFloor(i, j) || buildingAt(i, j)) return true; if (i === H.door.x && j === H.door.y + 1) return true; } return false; }
+function startBuild(b, cost, mins){ for (const k in cost) state.res[k] -= cost[k]; const ms = mins * HMIN(); b.ready = Date.now() + ms; b.total = ms; H_().builds.push(b); save(); hud(); closeSheet(); HS.mode = null; houseUI(); recenter(); jingle([520, 660]); toast(`🏗️ Building… ready in ${fmtLeft(ms)}`); }
+function finishBuild(b){
+  const H = H_();
+  if (b.kind === 'room') { H.rooms.push({ x:b.x, y:b.y, w:b.w, d:b.d, wall:H.rooms[0].wall, floor:H.rooms[0].floor }); H.links.push(b.link); }
+  else { const r = H.rooms[b.room];
+    if (b.side === 'N' || b.side === 'W') for (const it of H.items) if (HD[it.id].surf === 'wall' && it.side === b.side && roomAt(it.x, it.y) === b.room && (b.side === 'N' ? it.y === r.y : it.x === r.x)){ if (b.side === 'N') it.y--; else it.x--; }
+    if (b.side === 'S' && H.door.y === r.y + r.d - 1 && roomAt(H.door.x, H.door.y) === b.room) H.door.y++;
+    if (b.side === 'N'){ r.y--; r.d++; } else if (b.side === 'S') r.d++; else if (b.side === 'W'){ r.x--; r.w++; } else r.w++; }
+  // a new room covers part of a back wall: anything hung there no longer fits and goes to Storage
+  houseEnsure(state);
+}
+setInterval(() => { if (!state || !state.house) return; const H = state.house, now = Date.now(); let ch = 0;
+  for (const o of H.orders.filter(o => o.ready <= now)){ H.inv[o.id] = (H.inv[o.id] || 0) + 1; H.orders.splice(H.orders.indexOf(o), 1); toast(`📦 Your ${HD[o.id].name.toLowerCase()} is ready in Storage!`); ch = 1; }
+  for (const b of H.builds.filter(b => b.ready <= now)){ H.builds.splice(H.builds.indexOf(b), 1); finishBuild(b); toast(b.kind === 'room' ? '🏡 Your new room is ready!' : '🏡 The room grew!'); ch = 1;
+    if (state.houseRefund){ setTimeout(() => toast(`📦 ${state.houseRefund} wall item${state.houseRefund > 1 ? 's' : ''} moved to Storage`), 2400); state.houseRefund = 0; } }
+  if (ch){ save(); if (HS.on){ houseUI(); if (!HS.mode) recenter(); } } }, 1000);
+
+/* ---------- first-time tutorial ---------- */
+function houseTutorial(){
+  sheet(`<h2>🏡 Your cottage, all of it</h2>
+    <p><b>Tap anything</b> to use it, move it, turn it ⟳ or store it 📦. The stove cooks, the bookcase holds your Collection, the window looks out.</p>
+    <p><b>Drag</b> to look around. <b>Pinch</b> to zoom. ⤢ fits the whole house back on screen.</p>
+    <p>Every item has a home: furniture on the 🟫 floor, art on the 🖼️ back walls, little things ☕ on tables and shelves, rugs 🟪 underneath.</p>
+    <p>Things you use wear out. When one breaks, you fix it by hand. 🔧</p>
+    <div class="actions"><button class="btn primary" data-a="go">Let's decorate</button></div>`, { go: closeSheet });
+}
+
+/* ---------- hands-on repair ---------- */
+const rc = $('#rcv'), rx = rc.getContext('2d');
+const RP = { on:false };
+const STEP_TIP = { open:d => `Swipe down on the ${d.use.door || 'door'} to open it`, tap:d => `Tap fast on the ${d.use.part} to work it loose`, points:() => 'Put it back: tap each glowing connection', sweep:() => 'Sweep the dust and crumbs out', close:d => `Swipe up to close the ${d.use.door || 'door'}` };
+function startRepair(it){
+  houseActHide(); HS.sel = null; const d = HD[it.id];
+  Object.assign(RP, { on:true, it, d, step:0, steps:d.use.steps, door:d.use.steps.includes('open') ? 0 : 1, taps:0, lastTap:0, part:0, pts:0, debris:[], wig:0, t0:performance.now(), tip:!state.repTip, done:false });
+  for (let k = 0; k < 46; k++) RP.debris.push({ x:.15 + rnd() * .7, y:.55 + rnd() * .35, c:['#6a5a4a', '#9a8a70', '#3a2a1d'][k % 3], on:1 });
+  $('#repWrap').classList.add('on'); $('#toast').classList.remove('show'); rMsg(); snd(400, .05);
+}
+function stopRepair(){ RP.on = false; $('#repWrap').classList.remove('on'); }
+$('#rClose').onclick = e => { e.stopPropagation(); stopRepair(); toast(`The ${RP.d.name.toLowerCase()} is still broken. Come back anytime.`); };
+function rMsg(){ const st = RP.steps[RP.step]; $('#rText').textContent = RP.done ? 'Good as new! ✨' : `${RP.d.name}: step ${RP.step + 1} of ${RP.steps.length}`; $('#rSub').textContent = RP.done ? '' : STEP_TIP[st](RP.d); }
+function rLayout(){ const W = bw, H = bh, w = Math.min(W * .8, H * .6), h = w * .9, x = (W - w) / 2, y = Math.max(H * .2, (H - h) / 2 - 10); return { x, y, w, h, cav:{ x:x + w * .1, y:y + h * .14, w:w * .8, h:w * .58 },
+  door:{ x:x + w * .08, y:y + h * .12, w:w * .84, h:w * .62 }, part:{ x:x + w * .25, y:y + h * .3, w:w * .5, h:w * .14 }, pts:[[.28, .3], [.5, .22], [.72, .3]].map(([a, b]) => [x + w * a, y + h * b]) }; }
+function rNext(){ RP.step++; snd(880, .06, 'triangle', .05); if (RP.step >= RP.steps.length){ RP.done = true; RP.it.cond = 100; const H = H_(); H.handy = (H.handy || 0) + 1; state.res.coins += 3; state.repTip = 1; save(); hud(); jingle([660, 880, 990, 1320]); rMsg(); setTimeout(() => { stopRepair(); toast(`🔧 Fixed! +3 🪙 · Repairs done: ${H.handy}`); }, 1300); return; } RP.tip = !state.repTip; rMsg(); }
+function rWrong(){ RP.wig = performance.now(); snd(160, .08, 'square', .03); }
+const rIn = (p, r, pad = 6) => p[0] >= r.x - pad && p[0] <= r.x + r.w + pad && p[1] >= r.y - pad && p[1] <= r.y + r.h + pad;
+let rptr = null;
+rc.addEventListener('pointerdown', e => { if (!RP.on || RP.done) return; const p = [e.clientX / PIX, e.clientY / PIX]; rptr = { x0:p[0], y0:p[1], t:performance.now() }; try { rc.setPointerCapture(e.pointerId); } catch (_) {}
+  const L = rLayout(), st = RP.steps[RP.step];
+  if (st === 'tap'){ if (!rIn(p, L.part, 10)) return rWrong(); const now = performance.now(); if (now - RP.lastTap < 60) return; if (now - RP.lastTap > 700) RP.taps = Math.max(0, RP.taps - 2); RP.lastTap = now; RP.taps++; snd(300 + RP.taps * 40, .03, 'square', .03); if (RP.taps >= 8){ RP.part = 1; rNext(); } }
+  else if (st === 'points'){ const k = RP.pts, q = L.pts.findIndex(([x, y]) => Math.hypot(p[0] - x, p[1] - y) < Math.max(12, 30 / PIX)); if (q === k){ RP.pts++; snd(700 + k * 120, .05, 'triangle', .05); if (RP.pts >= 3){ RP.part = 2; rNext(); } } else rWrong(); }
+});
+rc.addEventListener('pointermove', e => { if (!rptr || !RP.on || RP.done) return; const p = [e.clientX / PIX, e.clientY / PIX], L = rLayout();
+  if (RP.steps[RP.step] === 'sweep'){ let n = 0; for (const b of RP.debris){ if (!b.on) continue; const bx = L.cav.x + b.x * L.cav.w, by = L.cav.y + b.y * L.cav.h; if (Math.hypot(bx - p[0], by - p[1]) < 9){ b.on = 0; b.vx = (p[0] - rptr.x0 > 0 ? 1 : -1) * (40 + rnd() * 60); b.vy = -30; b.t = performance.now(); } else n++; }
+    if (n <= RP.debris.length * .15){ RP.debris.forEach(b => b.on = 0); rNext(); } } });
+rc.addEventListener('pointerup', e => { if (!rptr || !RP.on || RP.done){ rptr = null; return; } const p = [e.clientX / PIX, e.clientY / PIX], dy = p[1] - rptr.y0, dx = p[0] - rptr.x0, L = rLayout(), st = RP.steps[RP.step];
+  if (st === 'open'){ if (dy > 14 && Math.abs(dx) < dy && rIn([rptr.x0, rptr.y0], L.door, 8)){ RP.door = 1; snd(220, .12, 'sine', .05); rNext(); } else rWrong(); }
+  else if (st === 'close'){ if (-dy > 14 && Math.abs(dx) < -dy){ RP.door = 0; snd(180, .14, 'sine', .05); rNext(); } else rWrong(); }
+  rptr = null; });
+function repairDraw(t){
+  const g = rx, W = bw, H = bh, L = rLayout(), d = RP.d, st = RP.steps[RP.step], R = Math.round, wig = performance.now() - RP.wig < 300 ? R(Math.sin((performance.now() - RP.wig) / 25) * 2) : 0;
+  g.fillStyle = '#2a2230'; g.fillRect(0, 0, W, H); g.fillStyle = '#3a2f3e'; g.fillRect(0, R(L.y + L.h), W, H);
+  const body = d.c[0], hasDoor = RP.steps.includes('open');
+  g.fillStyle = sh(body, -.25); g.fillRect(R(L.x) + 3, R(L.y) + 3, R(L.w), R(L.h)); g.fillStyle = body; g.fillRect(R(L.x), R(L.y), R(L.w), R(L.h));
+  g.fillStyle = sh(body, .15); g.fillRect(R(L.x), R(L.y), R(L.w), 3);
+  if (d.id === 'stove'){ g.fillStyle = sh(body, -.35); g.fillRect(R(L.x - 4), R(L.y - 8), R(L.w + 8), 8); [.28, .72].forEach(f => { circ(g, R(L.x + L.w * f), R(L.y - 5), 5, '#2a2a30'); circ(g, R(L.x + L.w * f), R(L.y - 5), 3, '#4a4a52'); });
+    g.fillStyle = sh(body, -.2); g.fillRect(R(L.x + L.w * .44), R(L.y - 40), R(L.w * .12), 32); [.2, .5, .8].forEach(f => circ(g, R(L.x + L.w * f), R(L.y + L.h * .9), 3, '#8d8f93')); }
+  else if (d.id === 'fridge'){ g.fillStyle = sh(body, -.1); g.fillRect(R(L.x), R(L.y + L.h * .82), R(L.w), 2); }
+  // the cavity: dark inside, the broken part, its connections, the mess
+  const C = L.cav; g.fillStyle = '#16141a'; g.fillRect(R(C.x), R(C.y), R(C.w), R(C.h)); g.fillStyle = '#2a2730'; g.fillRect(R(C.x), R(C.y), R(C.w), 2);
+  const P0 = L.part, out = RP.part === 1 || (RP.part === 0 && st === 'tap' && RP.taps >= 8), shk = st === 'tap' ? R(Math.sin(t / 30) * Math.min(2, RP.taps / 3)) : 0;
+  if (RP.part === 1 && st === 'points'){ g.fillStyle = '#c9743a'; g.fillRect(R(P0.x), R(L.y + L.h + 22), R(P0.w), R(P0.h)); }
+  else { const px = R(P0.x) + shk + (st === 'tap' ? wig : 0); for (let k = 0; k < 6; k++){ g.fillStyle = k % 2 ? '#c9743a' : '#e08a4a'; g.fillRect(px + R(k * P0.w / 6), R(P0.y), R(P0.w / 6) - 1, R(P0.h)); } if (RP.part === 2 || st !== 'tap') { g.fillStyle = (RP.part === 2 && !RP.done) || RP.done ? '#ff9a3a' : '#c9743a'; } }
+  if (st === 'points' || RP.part === 2) L.pts.forEach(([x, y], k) => { const on = k < RP.pts || RP.part === 2, nxt = k === RP.pts && st === 'points'; circ(g, R(x), R(y), 4, on ? '#7fd36a' : '#555'); if (nxt) circ(g, R(x), R(y), 2 + R(Math.sin(t / 150) + 1), '#ffe27a'); });
+  const tt = performance.now();
+  for (const b of RP.debris){ let bx = C.x + b.x * C.w, by = C.y + b.y * C.h; if (!b.on){ const u = (tt - (b.t || 0)) / 1000; if (u > .8) continue; bx += b.vx * u; by += b.vy * u + 120 * u * u; } g.fillStyle = b.c; g.fillRect(R(bx), R(by), 2, 2); }
+  // door: up and closed, folded down when open
+  if (hasDoor){ const D = L.door, open = RP.door; if (!open){ g.fillStyle = sh(body, -.08); g.fillRect(R(D.x) + (st === 'open' ? wig : 0), R(D.y), R(D.w), R(D.h)); g.fillStyle = 'rgba(160,200,230,.35)'; g.fillRect(R(D.x + D.w * .15), R(D.y + D.h * .2), R(D.w * .7), R(D.h * .45)); g.fillStyle = '#8d8f93'; g.fillRect(R(D.x + D.w * .3), R(D.y + 4), R(D.w * .4), 3); }
+    else { g.fillStyle = sh(body, -.15); g.fillRect(R(D.x), R(L.y + L.h), R(D.w), 10); g.fillStyle = '#8d8f93'; g.fillRect(R(D.x + D.w * .3), R(L.y + L.h + 6), R(D.w * .4), 2); } }
+  if (RP.done){ for (let k = 0; k < 10; k++){ const a = k / 10 * Math.PI * 2 + t / 400; g.fillStyle = '#ffe27a'; g.fillRect(R(W / 2 + Math.cos(a) * L.w * .55), R(L.y + L.h / 2 + Math.sin(a) * L.h * .55), 2, 2); } }
+  // ghost hand: shows the gesture until the player has done one repair
+  if (RP.tip && !RP.done){ const u = (t / 1100) % 1; let hx2, hy2;
+    if (st === 'open'){ hx2 = L.door.x + L.door.w / 2; hy2 = L.door.y + 8 + u * 26; } else if (st === 'close'){ hx2 = L.door.x + L.door.w / 2; hy2 = L.y + L.h + 20 - u * 26; }
+    else if (st === 'tap'){ hx2 = P0.x + P0.w / 2; hy2 = P0.y + P0.h / 2 + (Math.floor(t / 120) % 2) * 2; } else if (st === 'points'){ [hx2, hy2] = L.pts[Math.min(2, RP.pts)]; hy2 += 4; }
+    else { hx2 = C.x + C.w * (.15 + u * .7); hy2 = C.y + C.h * .75; }
+    g.globalAlpha = .75; circ(g, R(hx2), R(hy2), 5, '#fff'); circ(g, R(hx2), R(hy2), 3, '#f3e7c9'); g.globalAlpha = 1; }
+}
+
+/* ---------- loop hook + sizing ---------- */
+addEventListener('resize', () => { if (HS.on && !HS.anim){ const f = houseFit(); houseScale(clamp(HS.s, f.sMin, 7)); } });
+$('#hShop').onclick = () => openShop(); $('#hStore').onclick = openStorage; $('#hExp').onclick = openExpandMode; $('#hOut').onclick = stopHome;
+$('#hFit').onclick = () => { snd(520, .03); recenter(); };
+$('#pCancel').onclick = () => cancelPlace(); $('#pRot').onclick = rotateGhost; $('#pOk').onclick = confirmPlace; $('#xDone').onclick = () => { HS.mode = null; houseUI(); };
+['hBar', 'hPlace', 'hXp', 'hAct', 'hUndo', 'hFit'].forEach(id => $('#' + id).addEventListener('pointerdown', e => e.stopPropagation()));
+function testBreak(){ houseEnsure(state); const it = H_().items.find(o => o.id === 'stove'); if (it){ it.cond = 0; save(); toast('💥 The stove is broken. Go inside and tap it.'); } }
 
 /* =================== WINDOW: stand at the kitchen window and watch the acre =================== */
 let winSave = null;
@@ -2828,14 +3441,14 @@ function resize(){
   const base = clamp(Math.floor(Math.min(innerWidth, innerHeight) / 190), 2, 5);
   PIX = clamp(base + zoomAdj, 1, 7);
   bw = Math.ceil(innerWidth / PIX); bh = Math.ceil(innerHeight / PIX);
-  for (const [c, g] of [[cv, ctx], [fc, fx], [nc, nx], [cc, cx2], [wc, wx], [hc, hx], [pc, pcx]]){ c.width = bw; c.height = bh; c.style.width = bw * PIX + 'px'; c.style.height = bh * PIX + 'px'; g.imageSmoothingEnabled = false; }
+  for (const [c, g] of [[cv, ctx], [fc, fx], [nc, nx], [cc, cx2], [wc, wx], [hc, hx], [pc, pcx], [rc, rx]]){ c.width = bw; c.height = bh; c.style.width = bw * PIX + 'px'; c.style.height = bh * PIX + 'px'; g.imageSmoothingEnabled = false; }
 }
 function zoom(d){ const nz = clamp(zoomAdj + d, -4, 3); if (nz === zoomAdj) return; zoomAdj = nz; resize(); }
 function centerCam(){ camX = 0; camY = 128; }
 addEventListener('resize', resize);
 function loop(t){
   const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
-  if (F.on){ fishUpdate(dt); fishDraw(t); } else if (NET.on){ netUpdate(dt); netDraw(t); } else if (CK.on){ cookUpdate(dt); cookDraw(t); } else if (WO.on){ woodsUpdate(dt); woodsDraw(t); } else if (HB.on){ habUpdate(dt); habDraw(t); } else if (HM.on){ if (HM.view){ winOutside(t); windowDraw(t); } else homeDraw(t); } else render(t);
+  if (F.on){ fishUpdate(dt); fishDraw(t); } else if (NET.on){ netUpdate(dt); netDraw(t); } else if (CK.on){ cookUpdate(dt); cookDraw(t); } else if (WO.on){ woodsUpdate(dt); woodsDraw(t); } else if (HB.on){ habUpdate(dt); habDraw(t); } else if (RP.on){ repairDraw(t); } else if (HM.on){ if (HM.view){ winOutside(t); windowDraw(t); } else houseDraw(t); } else render(t);
   requestAnimationFrame(loop);
 }
 
